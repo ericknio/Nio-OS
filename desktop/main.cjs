@@ -7,25 +7,8 @@
 // - Dados reais em %LOCALAPPDATA%\Nio-OS, fora de Program Files.
 
 const {
-  app, BrowserWindow, ipcMain, shell, Menu, dialog, session, clipboard,
-  safeStorage: nioCloudSafeStorageV1
+  app, BrowserWindow, ipcMain, shell, Menu, dialog, session, clipboard
 } = require("electron");
-// CLOUD_TOKEN_STORE_ELECTRON_V1
-const { createCloudTokenStore: createNioCloudTokenStoreV1 } = require("./cloud-token-store-v1.cjs");
-
-function criarNioCloudTokenStoreV1(userDataDir) {
-  return createNioCloudTokenStoreV1({
-    safeStorage: nioCloudSafeStorageV1,
-    userDataDir
-  });
-}
-// FIM CLOUD_TOKEN_STORE_ELECTRON_V1
-
-// CLOUD_ACTIVATION_RUNTIME_IMPORTS_V1
-const { createCloudClient: createNioCloudClientV1 } = require("./cloud-client-v1.cjs");
-const { createCloudActivationBridge: createNioCloudActivationBridgeV1 } = require("./cloud-activation-bridge-v1.cjs");
-const { resolveCloudConfig: resolveNioCloudConfigV1 } = require("./cloud-config-v1.cjs");
-// FIM CLOUD_ACTIVATION_RUNTIME_IMPORTS_V1
 
 const path = require("path");
 const fs = require("fs");
@@ -829,8 +812,6 @@ function escreverEnvRuntime() {
     `NIO_OS_DATA_DIR="${normalizarPathSQLite(app.getPath("userData"))}"`,
     `NIO_OS_RUNTIME_DIR="${normalizarPathSQLite(app.getPath("userData"))}"`,
     `AUTH_SECRET="${obterAuthSecretLocal()}"`,
-    `NIO_OS_LICENSE_ACTIVE="1"`,
-    `NIO_OS_LICENSE_EXPIRES_ON=""`,
     "",
   ];
 
@@ -1109,8 +1090,6 @@ function iniciarProcessoServidor() {
       NIO_OS_DATA_DIR: app.getPath("userData"),
       NIO_OS_RUNTIME_DIR: app.getPath("userData"),
       NIO_OS_ENV_PATH: appDataPath(".env"),
-      NIO_OS_LICENSE_ACTIVE: "1",
-      NIO_OS_LICENSE_EXPIRES_ON: "",
     },
     windowsHide: true,
     stdio: ["ignore", "pipe", "pipe"],
@@ -1210,7 +1189,6 @@ async function consultarHealthNioOS(
     return {
       ok: true,
       code: "NIO_OS_SERVER_VALID",
-      licenseActive: payload.licenseActive === true,
       status: response.status,
       identity,
     };
@@ -1253,7 +1231,6 @@ async function validarServidorCliente(baseUrl, identityEsperada = "") {
     identityEsperada,
   });
 
-  // LICENCA_LOCAL_V1_CLIENTE (Desbloqueado para operação local)
   return {
     ...resultado,
     base,
@@ -1290,286 +1267,7 @@ async function carregarSistema(baseUrl) {
 }
 
 
-// LICENCA_LOCAL_V1_GATE_SERVIDOR
-const licenseCore = require("./license-core.cjs");
-
-function mensagemLicencaLocalV1(code) {
-  switch (code) {
-    case "LICENSE_NOT_FOUND":
-      return "Este computador ainda não está ativado.";
-    case "LICENSE_EXPIRED":
-      return "A licença deste computador venceu.";
-    case "LICENSE_NOT_YET_VALID":
-      return "A licença ainda não está dentro do período de validade.";
-    case "INSTALLATION_MISMATCH":
-    case "MACHINE_MISMATCH":
-      return "A licença selecionada pertence a outro computador.";
-    case "SIGNATURE_INVALID":
-    case "SIGNATURE_FORMAT_INVALID":
-    case "LICENSE_KEY_UNKNOWN":
-    case "LICENSE_SCHEMA_UNSUPPORTED":
-      return "A licença não é válida ou foi alterada.";
-    default:
-      return "Não foi possível validar a licença deste computador.";
-  }
-}
-
-// JANELA DE LOGIN CLOUD E DIALOGOS REMOVIDOS (REDIRECIONAMENTO DIRETO EM MAINWINDOW)
-
-
-// LICENCA_EXPIRADA_RECUPERACAO_V1
-function localizarBackupApiRecuperacaoV1() {
-  const candidatos = [
-    path.join(process.cwd(), "scripts", "backup-api.js"),
-    path.join(app.getAppPath(), "scripts", "backup-api.js"),
-    path.join(app.getAppPath(), ".next", "standalone", "scripts", "backup-api.js"),
-    path.join(process.resourcesPath || "", "app", ".next", "standalone", "scripts", "backup-api.js"),
-  ];
-
-  for (const candidato of candidatos) {
-    if (candidato && fs.existsSync(candidato)) return candidato;
-  }
-
-  throw new Error("Módulo de backup do Nio-OS não foi encontrado.");
-}
-
-function lerJsonBackupRecuperacaoV1(stdout) {
-  const bruto = String(stdout || "").trim();
-
-  try {
-    return JSON.parse(bruto);
-  } catch {}
-
-  const linhas = bruto
-    .split(/\r?\n/g)
-    .map((linha) => linha.trim())
-    .filter(Boolean)
-    .reverse();
-
-  for (const linha of linhas) {
-    if (!linha.startsWith("{") || !linha.endsWith("}")) continue;
-
-    try {
-      return JSON.parse(linha);
-    } catch {}
-  }
-
-  throw new Error("O processo de backup retornou uma resposta inválida.");
-}
-
-function criarBackupRecuperacaoV1(userDataDir) {
-  const banco = caminhoSqliteLocal();
-
-  if (!path.isAbsolute(banco) || !fs.existsSync(banco)) {
-    throw new Error("Banco de dados local não foi encontrado para exportação.");
-  }
-
-  const envRuntime = path.join(userDataDir, ".env");
-  let envTemporario = false;
-
-  if (!fs.existsSync(envRuntime)) {
-    fs.mkdirSync(userDataDir, { recursive: true });
-    fs.writeFileSync(
-      envRuntime,
-      'DATABASE_URL="' + databaseUrlLocal() + '"\r\n',
-      "utf8"
-    );
-    envTemporario = true;
-  }
-
-  try {
-    const scriptPath = localizarBackupApiRecuperacaoV1();
-    const childProcess = require("node:child_process");
-
-    const resultado = childProcess.spawnSync(
-      process.execPath,
-      [scriptPath, "create"],
-      {
-        cwd: path.dirname(path.dirname(scriptPath)),
-        encoding: "utf8",
-        shell: false,
-        windowsHide: true,
-        timeout: 180000,
-        maxBuffer: 1024 * 1024 * 5,
-        env: {
-          ...process.env,
-          ELECTRON_RUN_AS_NODE: "1",
-          NIO_OS_BACKUP_API: "1",
-          NIO_OS_DATA_DIR: userDataDir,
-          NIO_OS_RUNTIME_DIR: userDataDir,
-        },
-      }
-    );
-
-    if (resultado.error) {
-      throw new Error(
-        resultado.error.name === "ETIMEDOUT"
-          ? "Tempo limite excedido ao criar o backup."
-          : "Não foi possível executar o backup."
-      );
-    }
-
-    const stdout = String(resultado.stdout || "").trim();
-    const stderr = String(resultado.stderr || "").trim();
-
-    if (resultado.status !== 0) {
-      let mensagem = "O backup não pôde ser criado.";
-
-      try {
-        const erro = lerJsonBackupRecuperacaoV1(stderr || stdout);
-        if (erro?.message) mensagem = String(erro.message);
-      } catch {}
-
-      throw new Error(mensagem);
-    }
-
-    const data = lerJsonBackupRecuperacaoV1(stdout);
-
-    if (data?.ok === false) {
-      throw new Error(String(data.message || "O backup retornou falha."));
-    }
-
-    const nome = path.basename(String(data?.backup?.nome || ""));
-
-    if (!nome) {
-      throw new Error("O backup foi criado, mas o diretório de saída não foi identificado.");
-    }
-
-    const pastaBackups = path.join(userDataDir, "backups");
-    const origem = path.resolve(pastaBackups, nome);
-    const relativo = path.relative(path.resolve(pastaBackups), origem);
-
-    if (
-      !relativo ||
-      relativo.startsWith("..") ||
-      path.isAbsolute(relativo) ||
-      !fs.existsSync(origem)
-    ) {
-      throw new Error("Diretório de backup recusado por segurança.");
-    }
-
-    return {
-      nome,
-      origem,
-    };
-  } finally {
-    if (envTemporario) {
-      try {
-        fs.rmSync(envRuntime, { force: true });
-      } catch {}
-    }
-  }
-}
-
-async function exportarBackupLicencaExpiradaV1(userDataDir) {
-  const escolha = mainWindow && !mainWindow.isDestroyed()
-    ? await dialog.showOpenDialog(mainWindow, {
-        title: "Escolher pasta para exportar backup",
-        properties: ["openDirectory", "createDirectory"],
-      })
-    : await dialog.showOpenDialog({
-        title: "Escolher pasta para exportar backup",
-        properties: ["openDirectory", "createDirectory"],
-      });
-
-  if (escolha.canceled || !escolha.filePaths?.[0]) {
-    return { ok: false, canceled: true };
-  }
-
-  const backup = criarBackupRecuperacaoV1(userDataDir);
-  const destino = path.resolve(escolha.filePaths[0], backup.nome);
-  const dentroDaOrigem = path.relative(backup.origem, destino);
-
-  if (
-    destino === backup.origem ||
-    (!dentroDaOrigem.startsWith("..") && !path.isAbsolute(dentroDaOrigem))
-  ) {
-    throw new Error("Escolha uma pasta de destino fora do próprio backup.");
-  }
-
-  if (fs.existsSync(destino)) {
-    throw new Error("Já existe um backup com o mesmo nome na pasta escolhida.");
-  }
-
-  fs.cpSync(backup.origem, destino, {
-    recursive: true,
-    force: false,
-    errorOnExist: true,
-  });
-
-  return {
-    ok: true,
-    destino,
-    nome: backup.nome,
-  };
-}
-
-function instalarArquivoLicencaLocalV1(origem) {
-  const destino = licenseCore.licensePath(app.getPath("userData"));
-  const pasta = licenseCore.licenseDir(app.getPath("userData"));
-  const temp = destino + ".tmp-" + process.pid + "-" + Date.now();
-
-  fs.mkdirSync(pasta, { recursive: true });
-
-  try {
-    fs.writeFileSync(temp, fs.readFileSync(origem));
-    fs.renameSync(temp, destino);
-  } finally {
-    try {
-      if (fs.existsSync(temp)) fs.rmSync(temp, { force: true });
-    } catch {}
-  }
-
-  return destino;
-}
-
-
-// LICENCA_LOCAL_V1_ENV_SERVIDOR
-function publicarLicencaServidorNoAmbiente(resultado = null) {
-  process.env.NIO_OS_LICENSE_ACTIVE = "1";
-  process.env.NIO_OS_LICENSE_EXPIRES_ON = "";
-}
-
-// CLOUD_ACTIVATION_V1 (Desativado na versão 100% local desbloqueada)
-
-function inicializarNioCloudV1() {
-  log("Edição 100% Local Desbloqueada: serviços em nuvem desativados.");
-  return false;
-}
-
-// CLOUD_SYNC_V1 (Sem revogação ou bloqueio na edição local)
-function tratarLicencaRevogadaLocalmente(userDataDir, motivo) {
-  // Edição 100% Local Desbloqueada: nunca revoga acesso
-}
-
-async function sincronizarLicencaComNuvemV1() {
-  return { ok: true, offline: true };
-}
-
-function iniciarAgendadorSyncNuvemV1() {
-  // Desativado na edição local sem licença
-}
-
-// VERIFICACAO_LICENCA_SERVIDOR_V1
-function verificarLicencaServidorLocalV1() {
-  publicarLicencaServidorNoAmbiente();
-  log("Edição 100% Local Desbloqueada: servidor ativo sem exigência de licença.");
-  return {
-    ok: true,
-    license: {
-      licenseId: "OFFLINE-ILIMITADO",
-      clientName: "Assistência Técnica Local",
-      plan: "PRO (Vitalício)",
-      expiresOn: null,
-      issuedOn: "2026-01-01",
-    },
-  };
-}
-
 async function iniciarServidor(opcoes = {}) {
-  // Edição 100% local desbloqueada: licença permanente garantida
-  verificarLicencaServidorLocalV1();
-
   if (iniciandoServidor) {
     return { ok: false, message: "Inicialização do servidor já está em andamento." };
   }
@@ -1765,9 +1463,7 @@ async function iniciarCliente(urlManual = "", opcoes = {}) {
       const message =
         validacao.code === "SERVER_IDENTITY_MISMATCH"
           ? "O servidor respondeu, mas a identidade nao corresponde ao servidor salvo anteriormente."
-          : validacao.code === "SERVER_LICENSE_INACTIVE"
-            ? "O servidor Nio-OS foi encontrado, mas a licença dele não está ativa."
-            : `Servidor Nio-OS valido nao respondeu em ${servidor}.`;
+          : `Servidor Nio-OS valido nao respondeu em ${servidor}.`;
 
       enviarStatus(message, "erro");
       return {
@@ -1844,21 +1540,9 @@ ipcMain.handle("nio-os:redefinir-modo", async (event) => {
 });
 
 app.whenReady().then(() => {
-  inicializarNioCloudV1();
-  iniciarAgendadorSyncNuvemV1();
   if (!instanceLock) return;
   migrarConfigRoamingLegada();
   criarJanelaPrincipal();
-
-  // Sincronização ao focar a janela (com debounce de 5 minutos)
-  let ultimoSyncFoco = Date.now();
-  app.on("browser-window-focus", () => {
-    const agora = Date.now();
-    if (agora - ultimoSyncFoco > 5 * 60 * 1000) {
-      ultimoSyncFoco = agora;
-      sincronizarLicencaComNuvemV1().catch(() => {});
-    }
-  });
 
   app.on("activate", () => {
     if (BrowserWindow.getAllWindows().length === 0) {

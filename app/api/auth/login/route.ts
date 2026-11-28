@@ -145,11 +145,9 @@ function limparFalhas(chave: string) {
  * 1. Sanitização e validação de tamanho de username e password.
  * 2. Verificação de rate limit na memória para mitigar ataques de força bruta.
  * 3. Busca do usuário pelo username ou email no banco SQLite.
- * 4. Validação da licença de uso do software (NIO_OS_LICENSE_ACTIVE).
- * 5. Checagem opcional de status na nuvem (se em modo web conectado).
- * 6. Verificação do status ATIVO do usuário.
- * 7. Validação da senha com comparação timing-safe sobre hash PBKDF2.
- * 8. Atualização de `lastLoginAt` e emissão de cookie assinado com HMAC-SHA256 via `definirSessaoUsuario`.
+ * 4. Verificação do status ATIVO do usuário.
+ * 5. Validação da senha com comparação timing-safe sobre hash PBKDF2.
+ * 6. Atualização de `lastLoginAt` e emissão de cookie assinado com HMAC-SHA256 via `definirSessaoUsuario`.
  * 
  * @param request - Requisição HTTP com JSON contendo `username` e `password`
  * @returns JSON com dados públicos do usuário logado ou mensagem de erro (400, 401, 403, 429, 500)

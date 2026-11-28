@@ -48,7 +48,6 @@
     "release",
     "logs-build-*",
     "_patch_desktop_*",
-    "_arquivo_morto_nio_os",
-    "cloud-dashboard"
+    "_arquivo_morto_nio_os"
   ]
 }

@@ -12,8 +12,7 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
-    // cloud-dashboard tem eslint próprio; release/ é saída do electron-builder.
-    "cloud-dashboard/**",
+    // release/ é saída do electron-builder.
     "release/**",
   ]),
   // Scripts Node e processo do Electron são CommonJS: require é o correto ali.

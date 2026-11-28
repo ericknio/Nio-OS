@@ -12,8 +12,6 @@
     "backup": "node scripts/backup-local.js",
     "restore": "node scripts/restore-local.js",
     "backup:auto": "node scripts/backup-auto.js",
-    "pacote": "node scripts/criar-pacote-local.js",
-    "sqlite:env": "node scripts/preparar-env-sqlite-local.js",
     "local:prepare": "npm run prisma:generate && npm run build",
     "desktop": "electron desktop/main.cjs",
     "desktop:servidor": "electron desktop/main.cjs --servidor",

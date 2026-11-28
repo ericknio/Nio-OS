@@ -2,7 +2,7 @@
  * @file route.ts
  * @description Endpoint de Health Check e identidade criptográfica do servidor local Nio-OS.
  * Usado na descoberta de instâncias locais em rede (LAN), fornecendo o fingerprint do servidor derivado
- * de AUTH_SECRET, versão de protocolo e verificação de licença local (.nio) ou variáveis de ambiente.
+ * de AUTH_SECRET, e versão de protocolo.
  */
 
 import { createHmac } from "node:crypto";
@@ -34,17 +34,7 @@ function serverIdentity() {
 }
 
 /**
- * Avalia se o servidor possui uma licença ativa e não expirada.
- * Na edição 100% local desbloqueada, sempre retorna verdadeiro para permitir operação contínua na LAN.
- * 
- * @returns Verdadeiro (licença vitalícia/irrestrita no modo local)
- */
-function serverLicenseActive() {
-  return true;
-}
-
-/**
- * Retorna o status de integridade (Health), identidade única, validade da licença e timestamp do servidor local.
+ * Retorna o status de integridade (Health), identidade única e timestamp do servidor local.
  * 
  * @param request - Requisição HTTP recebida
  * @returns JSON com telemetria do servidor local ou status 503 caso AUTH_SECRET não esteja configurado
@@ -62,7 +52,6 @@ export async function GET(request: Request) {
         mode: "server",
         protocolVersion: PROTOCOL_VERSION,
         code: "SERVER_IDENTITY_UNAVAILABLE",
-        licenseActive: false,
       },
       {
         status: 503,
@@ -80,8 +69,9 @@ export async function GET(request: Request) {
       service: "nio-os-local-server",
       mode: "server",
       protocolVersion: PROTOCOL_VERSION,
-      licenseActive: serverLicenseActive(),
       identity,
+      // Clientes LAN <= 0.1.4 recusam servidor sem este campo.
+      licenseActive: true,
       origin: url.origin,
       timestamp: new Date().toISOString(),
     },

@@ -48,18 +48,9 @@ type FormSenha = {
   confirmarSenha: string;
 };
 
-type DadosLicenca = {
-  ativa?: boolean;
-  vencimento?: string | null;
-  cliente?: string | null;
-  plano?: string | null;
-  licenseId?: string | null;
-};
-
 type AuthMeResponse = {
   autenticado?: boolean;
   usuario?: Usuario;
-  licenca?: DadosLicenca | null;
   message?: string;
 };
 
@@ -70,7 +61,6 @@ type MinhaContaResponse = {
 
 import CardMensagem from "@/app/components/CardMensagem";
 import {
-  formatarData,
   formatarDataHora,
   emailValido,
   usernameValido,
@@ -163,7 +153,6 @@ export default function MinhaContaPage() {
   const podeVerDashboard = !carregandoPermissoes && tem("dashboard.ver");
 
   const [usuario, setUsuario] = useState<Usuario | null>(null);
-  const [licenca, setLicenca] = useState<DadosLicenca | null>(null);
 
   const [formConta, setFormConta] = useState<FormConta>({
     name: "",
@@ -240,9 +229,6 @@ export default function MinhaContaPage() {
       }
 
       preencherUsuario(data.usuario);
-      if (data.licenca) {
-        setLicenca(data.licenca);
-      }
     } catch {
       setMensagem("Erro ao carregar usuário.");
       setUsuario(null);
@@ -469,7 +455,7 @@ export default function MinhaContaPage() {
           </section>
         ) : (
           <>
-            <section className="grid gap-4 md:grid-cols-4">
+            <section className="grid gap-4 md:grid-cols-3">
               <LinhaInfo titulo="Perfil">
                 {usuario.role ? nomesCargo[usuario.role] || usuario.role : "-"}
               </LinhaInfo>
@@ -486,19 +472,6 @@ export default function MinhaContaPage() {
 
               <LinhaInfo titulo="Último login">
                 {formatarDataHora(usuario.lastLoginAt)}
-              </LinhaInfo>
-
-              <LinhaInfo titulo="Vencimento de Licença">
-                {licenca?.vencimento ? (
-                  <span className="text-emerald-600 dark:text-emerald-400 font-bold">
-                    {formatarData(licenca.vencimento)}
-                    {licenca.plano ? ` (${licenca.plano})` : ""}
-                  </span>
-                ) : (
-                  <span className="text-rose-600 dark:text-rose-400 font-bold">
-                    Sem licença ativa
-                  </span>
-                )}
               </LinhaInfo>
             </section>
 

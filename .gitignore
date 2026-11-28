@@ -81,6 +81,6 @@ next-env.d.ts
 /app/api/uploads/**/*.jpg
 /app/api/uploads/**/*.jpeg
 
-# Estado local do Claude Code; só as skills são versionadas
-/.claude/*
-!/.claude/skills/
+# Configuração local dos agentes (Claude Code, Antigravity): não vai para o repositório
+/.claude/
+/.agents/

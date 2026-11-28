@@ -21,7 +21,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 - Nunca enviar para o GitHub: pastas `release/` (instaladores `.exe`), pasta `lixo/`, arquivos `.env` privados, bancos SQLite locais com dados reais de clientes (`data/*.db`) e fotos/uploads de clientes.
 
 ## 4. Skills ponytail
-- Skills em `.claude/skills/` (Claude Code) e `.agents/skills/` (Antigravity e outros): `ponytail`, `ponytail-review`, `ponytail-audit`, `ponytail-debt`, `ponytail-gain`, `ponytail-help`. Fonte: https://github.com/DietrichGebert/ponytail (MIT, `.agents/PONYTAIL-LICENSE`).
+- As regras abaixo valem sempre. As skills (`ponytail`, `ponytail-review`, `ponytail-audit`...) são instaladas localmente em `.claude/skills/` e `.agents/skills/`, fora do git. Fonte: https://github.com/DietrichGebert/ponytail (MIT).
 
 # Ponytail, lazy senior dev mode
 

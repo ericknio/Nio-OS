@@ -1,6 +1,6 @@
 # Nio-OS 🛠️
 
-> **Sistema Completo de Gestão de Ordens de Serviço, Estoque Técnico, Vendas e Licenciamento para Assistências Técnicas.**
+> **Sistema de código aberto para Gestão de Ordens de Serviço, Estoque Técnico e Vendas em Assistências Técnicas.**
 
 ![Versão](https://img.shields.io/badge/versão-0.1.6-blue.svg)
 ![Electron](https://img.shields.io/badge/Electron-43.2.0-47848F.svg?logo=electron&logoColor=white)
@@ -14,26 +14,7 @@
 
 ## 📌 Visão Geral da Arquitetura
 
-O **Nio-OS** é uma solução híbrida projetada para máxima disponibilidade, segurança de dados e autonomia operacional:
-
-```
-┌────────────────────────────────────────────────────────────────────────┐
-│                              Nio-OS Ecosystem                          │
-└───────────────────────────────────┬────────────────────────────────────┘
-                                    │
-       ┌────────────────────────────┴────────────────────────────┐
-       ▼                                                         ▼
-┌───────────────────────────────┐         ┌───────────────────────────────┐
-│     1. Nio-OS Desktop App     │         │   2. Nio-OS Cloud Dashboard   │
-│   (Electron + Next + SQLite)  │         │   (Web Next.js + Neon PG)     │
-├───────────────────────────────┤         ├───────────────────────────────┤
-│ • 100% Offline-First          │         │ • Painel Web para Gestão      │
-│ • Dados locais no PC do lojista│        │ • Níveis: Admin / Revendedor  │
-│ • Modo Servidor / Cliente LAN │         │ • Gestão de Licenças & Trial  │
-│ • Estoque Técnico & Comissões │         │ • Pasta cloud-dashboard/      │
-│ • Impressão PDF com QR Code   │         │ • Hospedado na Vercel         │
-└───────────────────────────────┘         └───────────────────────────────┘
-```
+O **Nio-OS** é um app desktop (Electron + Next.js + SQLite) 100% local: os dados ficam no PC do lojista, sem nuvem e sem licença. Vários computadores da loja podem usar o mesmo banco pela rede local (modo Servidor / Cliente).
 
 ---
 
@@ -61,22 +42,6 @@ O **Nio-OS** é uma solução híbrida projetada para máxima disponibilidade, s
   - Isolamento seguro de dados: banco de dados SQLite local protegido no diretório `%LOCALAPPDATA%\Nio-OS\data\nio-os.db`.
 - **Backup & Restauração:**
   - Rotinas automatizadas de cópia de segurança e restauração do banco SQLite e arquivos de mídia.
-
----
-
-### 🌐 2. Cloud Dashboard (Painel de Gestão & Revenda)
-Localizado na pasta [`cloud-dashboard/`](cloud-dashboard/) (pasta normal do repositório):
-- **Gestão de Revendedores Multi-nível:**
-  - Administrador cadastra e gerencia revendedores.
-  - Revendedores podem cadastrar outros revendedores (exigência mínima de transferência de 10 créditos para ativação).
-  - Isolamento de dados: revendedores gerenciam apenas sua própria carteira de clientes e sub-revendedores.
-- **Controle de Licenças & Período de Teste:**
-  - Período de teste (*trial*) configurado para **1 dia** para clientes finais.
-  - Geração de licenças offline e renovações online com controle de créditos.
-- **Interface Moderna & Acessível:**
-  - Otimizada para smartphones e computadores (Mobile-First).
-  - Suporte completo a tema claro (*Light*) e escuro (*Dark*).
-  - Conformidade com a LGPD e sanitização de dados.
 
 ---
 
@@ -120,13 +85,13 @@ Localizado na pasta [`cloud-dashboard/`](cloud-dashboard/) (pasta normal do repo
   ```powershell
   npm run desktop:servidor
   ```
-  *Ou execute o atalho:* `Nio-OS.bat` / `RODAR-DESKTOP-ELECTRON.bat`
 
 - **Modo Cliente (Terminais de Recepção / Bancada):**
   ```powershell
   npm run desktop:cliente
   ```
-  *Ou execute o assistente:* `conectar-cliente.bat`
+
+No app instalado pelo `.exe`, o modo é escolhido na tela inicial.
 
 ---
 
@@ -139,25 +104,11 @@ npm run desktop:instalador
 ```
 > **Nota:** O instalador compilado é gerado na pasta `release/` local. Essa pasta é mantida exclusivamente no seu PC físico e ignorada pelo Git para não sobrecarregar o repositório.
 
----
+### D. Testes
 
-### D. Executando o Cloud Dashboard (Web)
-
-1. Acesse a pasta do dashboard:
-   ```powershell
-   cd cloud-dashboard
-   npm install
-   ```
-2. Configure as variáveis em `.env`:
-   ```env
-   DATABASE_URL="postgresql://usuario:senha@host/neondb?sslmode=require"
-   JWT_SECRET="sua-chave-secreta"
-   ```
-3. Inicie o servidor Next.js:
-   ```powershell
-   npm run dev
-   ```
-   Acesse: `http://localhost:3001` (ou a URL de produção na Vercel).
+```powershell
+npm test
+```
 
 ---
 
@@ -166,15 +117,12 @@ npm run desktop:instalador
 ```txt
 Nio-OS/
 ├── app/                  # Rotas, páginas e layout Next.js do Desktop
-├── cloud-dashboard/      # Dashboard Web de Revendedores e Licenças
 ├── desktop/              # Processo principal do Electron (main.cjs, preload, rede LAN)
-├── docs/                 # Documentação técnica, relatórios de auditoria e releases
+├── docs/                 # Relatório de auditoria
 ├── lib/                  # Regras de negócio, cálculo de O.S., estoque técnico e segurança
-├── prisma/               # Schema e migrações do banco SQLite local
-├── public/               # Uploads de fotos, comprovantes e recursos estáticos
-├── scripts/              # Utilitários operacionais (backup, migrações, gerador de licenças)
+├── prisma/               # Schema do banco SQLite local
+├── scripts/              # Backup, migrador de schema, seed do instalador e testes
 ├── .gitignore            # Exclusão estrita de binários (release/), temporários (lixo/) e bancos reais
-├── Nio-OS.bat            # Inicializador padrão para Windows
 └── package.json          # Metadados e scripts de automação do Nio-OS
 ```
 
