@@ -45,6 +45,10 @@ export async function createClientAction(prevState: unknown, formData: FormData)
     return { error: "O login deve ter pelo menos 3 caracteres." };
   }
 
+  if (password.length < 8) {
+    return { error: "A senha deve ter no mínimo 8 caracteres." };
+  }
+
   if (!isTrial && months <= 0) {
     return { error: "A quantidade de meses deve ser maior que zero." };
   }
@@ -256,15 +260,15 @@ export async function updateClientLicenseAction(
  * Server Action para redefinição administrativa da senha de acesso de um cliente comercial.
  *
  * @param clientId - Identificador UUID da conta comercial
- * @param newPassword - Nova senha em texto claro (mínimo 6 caracteres)
+ * @param newPassword - Nova senha em texto claro (mínimo 8 caracteres)
  * @returns Objeto com mensagem de sucesso ou erro
  */
 export async function resetClientPasswordAction(clientId: string, newPassword: string) {
   const session = await getSession();
   if (!session) return { error: "Não autorizado" };
 
-  if (!newPassword || newPassword.length < 6) {
-    return { error: "A nova senha deve ter no mínimo 6 caracteres." };
+  if (!newPassword || newPassword.length < 8) {
+    return { error: "A nova senha deve ter no mínimo 8 caracteres." };
   }
 
   try {

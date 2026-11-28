@@ -1,6 +1,6 @@
 /**
- * @file middleware.ts
- * @description Middleware de borda (Edge Middleware) para o Cloud Dashboard do Nio-OS.
+ * @file proxy.ts
+ * @description Proxy do Next.js (antigo middleware) para o Cloud Dashboard do Nio-OS.
  *
  * Responsabilidades de Segurança:
  * 1. Proteção de Rotas Autenticadas:
@@ -27,7 +27,7 @@ import { getJwtSecretKey } from "@/lib/auth";
  * @param request - Requisição NextRequest de entrada
  * @returns NextResponse com redirecionamento de autenticação ou continuação com cabeçalhos de segurança
  */
-export async function middleware(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   // 1. Verificação de Autenticação em Rotas /dashboard
@@ -62,9 +62,14 @@ export async function middleware(request: NextRequest) {
   );
 
   // Content-Security-Policy com suporte para hidratação Next.js
+  // shortcut: 'unsafe-inline' sem nonce, upgrade é CSP baseada em nonce; 'unsafe-eval' só no dev (HMR)
+  const scriptSrc =
+    process.env.NODE_ENV === "production"
+      ? "'self' 'unsafe-inline'"
+      : "'self' 'unsafe-inline' 'unsafe-eval'";
   const cspHeader = `
     default-src 'self';
-    script-src 'self' 'unsafe-inline' 'unsafe-eval';
+    script-src ${scriptSrc};
     style-src 'self' 'unsafe-inline';
     img-src 'self' data: blob: https:;
     font-src 'self' data:;

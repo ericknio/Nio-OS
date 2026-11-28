@@ -35,6 +35,7 @@ export async function loginAction(prevState: unknown, formData: FormData) {
 
   // Identificador por IP e login para rate limiting
   const reqHeaders = await headers();
+  // Na Vercel o x-forwarded-for é definido pela plataforma; atrás de outro proxy isso é falsificável
   const clientIp = reqHeaders.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown-ip";
   const rateLimitKey = `login:${clientIp}:${login}`;
 

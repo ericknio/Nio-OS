@@ -31,6 +31,7 @@ import crypto from "crypto";
  */
 export async function POST(request: Request) {
   try {
+    // Na Vercel o x-forwarded-for é definido pela plataforma; atrás de outro proxy isso é falsificável
     const clientIp = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "sync-client";
     const authHeader = request.headers.get("authorization") || "";
     const rawToken = authHeader.replace(/^Bearer\s+/i, "").trim();

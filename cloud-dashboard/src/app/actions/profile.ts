@@ -43,8 +43,8 @@ export async function changePasswordAction(prevState: unknown, formData: FormDat
     return { error: "Todos os campos de senha são obrigatórios." };
   }
 
-  if (newPassword.length < 6) {
-    return { error: "A nova senha deve ter no mínimo 6 caracteres." };
+  if (newPassword.length < 8) {
+    return { error: "A nova senha deve ter no mínimo 8 caracteres." };
   }
 
   if (newPassword !== confirmPassword) {

@@ -56,6 +56,10 @@ export async function createResellerAction(prevState: unknown, formData: FormDat
     return { error: "O login deve ter pelo menos 3 caracteres." };
   }
 
+  if (password.length < 8) {
+    return { error: "A senha deve ter no mínimo 8 caracteres." };
+  }
+
   // Validação de créditos
   if (isReseller) {
     if (initialCredits < 10) {
@@ -245,7 +249,7 @@ export async function manageCreditsAction(resellerId: string, amount: number, is
  * 
  * Regras de validação e segurança:
  * - Exige sessão ativa com perfil `MASTER` ou autoria direta de criação (`creatorId === user.id`).
- * - Valida tamanho mínimo de 6 caracteres para a nova senha.
+ * - Valida tamanho mínimo de 8 caracteres para a nova senha.
  * - Gera o hash criptográfico seguro via Bcrypt (salt cost 10) antes da persistência no banco.
  * 
  * @param {string} resellerId - Identificador único do revendedor que terá sua senha alterada.
@@ -261,8 +265,8 @@ export async function resetResellerPasswordAction(resellerId: string, newPasswor
   const user = session.user;
   const isMaster = user.role === "MASTER";
 
-  if (!newPassword || newPassword.length < 6) {
-    return { error: "A nova senha deve ter no mínimo 6 caracteres." };
+  if (!newPassword || newPassword.length < 8) {
+    return { error: "A nova senha deve ter no mínimo 8 caracteres." };
   }
 
   try {
@@ -364,11 +368,19 @@ export async function deleteResellerAction(resellerId: string) {
 
     await prisma.$transaction(async (tx) => {
       // Se for revendedor excluindo seu sub-revendedor, devolve os créditos restantes para o criador
-      if (!isMaster && reseller.credits > 0 && reseller.creatorId) {
-        await tx.adminUser.update({
-          where: { id: reseller.creatorId },
-          data: { credits: { increment: reseller.credits } },
+      if (!isMaster && reseller.creatorId) {
+        // UPDATE no-op trava a linha até o commit: nenhum crédito entra entre esta leitura e o delete.
+        const current = await tx.adminUser.update({
+          where: { id: resellerId },
+          data: { credits: { increment: 0 } },
+          select: { credits: true },
         });
+        if (current.credits > 0) {
+          await tx.adminUser.update({
+            where: { id: reseller.creatorId },
+            data: { credits: { increment: current.credits } },
+          });
+        }
       }
 
       await tx.commercialAccount.deleteMany({

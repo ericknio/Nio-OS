@@ -264,11 +264,11 @@ export default function ClientManagerClient({
           <div className="relative w-full sm:flex-1">
             <input
               type={showPassword ? "text" : "password"}
-              placeholder="Nova senha (mín. 6 dígitos)"
+              placeholder="Nova senha (mín. 8 caracteres)"
               value={newPassword}
               onChange={(e) => setNewPassword(e.target.value)}
               disabled={isPending}
-              minLength={6}
+              minLength={8}
               required
               className="w-full min-h-[48px] pl-4 pr-12 py-2.5 bg-[#1a1a1a] border border-gray-700 text-white rounded-xl text-base sm:text-sm outline-none focus:ring-2 focus:ring-blue-500"
             />

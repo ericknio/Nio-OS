@@ -18,7 +18,7 @@ import { changePasswordAction, updateEmailAction } from "@/app/actions/profile";
  * 
  * Funcionalidades:
  * - Formulário 1 (Alterar Login): Invoca `updateEmailAction`, exige confirmação com senha atual e reseta após sucesso.
- * - Formulário 2 (Alterar Senha): Invoca `changePasswordAction`, valida tamanho mínimo de 6 caracteres e reseta após sucesso.
+ * - Formulário 2 (Alterar Senha): Invoca `changePasswordAction`, valida tamanho mínimo de 8 caracteres e reseta após sucesso.
  * - Alternadores independentes de exibição de senha para cada campo sensível.
  * - Mensagens de feedback semânticas (sucesso em verde e erro em vermelho).
  * 
@@ -159,7 +159,7 @@ export default function ProfileForm({ currentEmail }: { currentEmail: string }) 
         <div>
           <h3 className="text-lg font-bold text-white">Alterar Senha de Acesso</h3>
           <p className="text-xs text-gray-400 mt-0.5">
-            Defina uma nova senha segura (mínimo 6 caracteres).
+            Defina uma nova senha segura (mínimo 8 caracteres).
           </p>
         </div>
 
@@ -223,8 +223,8 @@ export default function ProfileForm({ currentEmail }: { currentEmail: string }) 
             <input
               type={showNewPass ? "text" : "password"}
               name="newPassword"
-              placeholder="Mínimo 6 caracteres"
-              minLength={6}
+              placeholder="Mínimo 8 caracteres"
+              minLength={8}
               required
               autoComplete="new-password"
               className="w-full min-h-[48px] pl-3.5 pr-12 py-2.5 rounded-xl bg-[#1a1a1a] border border-gray-800 text-white placeholder-gray-500 focus:outline-none focus:border-blue-500 transition-colors text-base sm:text-sm"
@@ -259,7 +259,7 @@ export default function ProfileForm({ currentEmail }: { currentEmail: string }) 
               type={showConfirmPass ? "text" : "password"}
               name="confirmPassword"
               placeholder="Repita a nova senha"
-              minLength={6}
+              minLength={8}
               required
               autoComplete="new-password"
               className="w-full min-h-[48px] pl-3.5 pr-12 py-2.5 rounded-xl bg-[#1a1a1a] border border-gray-800 text-white placeholder-gray-500 focus:outline-none focus:border-blue-500 transition-colors text-base sm:text-sm"

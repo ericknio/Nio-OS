@@ -100,7 +100,7 @@ export default function ResellerForm({
             name="password"
             placeholder="••••••••"
             required
-            minLength={6}
+            minLength={8}
             autoComplete="new-password"
             className="w-full min-h-[48px] pl-3.5 pr-12 py-2.5 rounded-xl bg-[#1a1a1a] border border-gray-800 text-white placeholder-gray-500 focus:outline-none focus:border-blue-500 transition-colors text-base sm:text-sm"
           />
