@@ -7,6 +7,7 @@
  */
 
 import { NextResponse } from "next/server";
+import type { Product, ProductSale, ProductSaleItem } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { exigirModuloProdutosAtivoApi } from "@/lib/moduloProdutos";
 import {
@@ -110,7 +111,7 @@ function calcularProduto(produto: {
  * @param produto - Registro do produto
  * @returns Produto formatado
  */
-function formatarProduto(produto: any) {
+function formatarProduto(produto: Product) {
   const calculos = calcularProduto(produto);
 
   return {
@@ -136,14 +137,21 @@ function formatarProduto(produto: any) {
  * @param financeiroSensivelLiberado - Indicador de permissão do usuário
  * @returns Produto com campos de custo protegidos
  */
-function protegerProduto(produto: any, financeiroSensivelLiberado: boolean) {
+function protegerProduto(
+  produto: Product & {
+    saleItems?: (ProductSaleItem & {
+      sale: Pick<ProductSale, "id" | "saleNumber" | "soldAt" | "status" | "paymentMethod" | "totalAmount">;
+    })[];
+  },
+  financeiroSensivelLiberado: boolean,
+) {
   const formatado = formatarProduto(produto);
   const valorEstoqueVenda = formatado.unlimitedStock
     ? null
-    : numero(formatado.salePrice) * formatado.stockQuantity;
+    : numero(formatado.salePrice) * (formatado.stockQuantity ?? 0);
   const valorEstoqueCusto = formatado.unlimitedStock
     ? null
-    : numero(formatado.costPrice) * formatado.stockQuantity;
+    : numero(formatado.costPrice) * (formatado.stockQuantity ?? 0);
 
   if (financeiroSensivelLiberado) {
     return {
@@ -164,8 +172,8 @@ function protegerProduto(produto: any, financeiroSensivelLiberado: boolean) {
     valorEstoqueVenda,
     valorEstoqueCusto: null,
 
-    saleItems: Array.isArray(formatado.saleItems)
-      ? formatado.saleItems.map((item: any) => ({
+    saleItems: Array.isArray(produto.saleItems)
+      ? produto.saleItems.map((item) => ({
           ...item,
 
           unitCost: null,

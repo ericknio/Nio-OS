@@ -155,14 +155,17 @@ export default function ObservacoesInternasOS({
   useEffect(() => {
     if (carregandoPermissoes) return;
 
-    if (!podeVerObservacoes) {
-      setCarregando(false);
-      setObservacoes([]);
-      return;
-    }
+    if (!podeVerObservacoes) return;
 
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- busca de dados; o loader marca carregando
     carregarObservacoes();
   }, [carregandoPermissoes, podeVerObservacoes, ordemId]);
+
+  // Sem permissão: limpa estado durante o render
+  if (!carregandoPermissoes && !podeVerObservacoes && (carregando || observacoes.length > 0)) {
+    setCarregando(false);
+    setObservacoes([]);
+  }
 
   if (carregandoPermissoes) {
     return (

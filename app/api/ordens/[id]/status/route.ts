@@ -64,8 +64,8 @@ function podeVerDadosPagamento(usuario: UsuarioSessao | null | undefined) {
   ]);
 }
 
-function sanitizarOrdemStatus(
-  ordem: any,
+function sanitizarOrdemStatus<T extends { finalization?: object | null }>(
+  ordem: T,
   mostrarPagamentos: boolean,
   mostrarFinanceiroSensivel: boolean,
 ) {

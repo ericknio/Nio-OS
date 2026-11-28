@@ -9,6 +9,22 @@ import { NextResponse } from "next/server";
 import fs from "fs";
 import path from "path";
 import { spawn } from "child_process";
+import { exigirAdministradorApi } from "@/lib/permissaoApi";
+
+// Só releases do repo que /api/atualizacoes consulta; o fetch segue o redirect do GitHub para o CDN.
+function urlPermitida(valor: string) {
+  const repo = process.env.NIO_OS_GITHUB_REPO || "ericknio/nio-os-releases";
+  try {
+    const u = new URL(valor);
+    return (
+      u.protocol === "https:" &&
+      u.hostname === "github.com" &&
+      u.pathname.toLowerCase().startsWith(`/${repo.toLowerCase()}/releases/download/`)
+    );
+  } catch {
+    return false;
+  }
+}
 
 export const dynamic = "force-dynamic";
 
@@ -45,6 +61,9 @@ const estadoGlobal: StatusDownload = {
  * @returns JSON com o objeto StatusDownload
  */
 export async function GET() {
+  const acesso = await exigirAdministradorApi();
+  if (!acesso.ok) return acesso.response;
+
   return NextResponse.json(estadoGlobal);
 }
 
@@ -57,9 +76,19 @@ export async function GET() {
  */
 export async function POST(req: Request) {
   try {
+    const acesso = await exigirAdministradorApi();
+    if (!acesso.ok) return acesso.response;
+
     const body = await req.json().catch(() => ({}));
     const downloadUrl = body.downloadUrl as string | undefined;
-    const version = String(body.version || "0.1.4").replace(/^v/i, "");
+    const version = String(body.version || "").replace(/^v/i, "");
+
+    if (!/^[0-9A-Za-z.\-]+$/.test(version)) {
+      return NextResponse.json({ ok: false, message: "Versão inválida." }, { status: 400 });
+    }
+    if (downloadUrl && !urlPermitida(downloadUrl)) {
+      return NextResponse.json({ ok: false, message: "URL de download não permitida." }, { status: 400 });
+    }
 
     if (estadoGlobal.emAndamento) {
       return NextResponse.json({
@@ -125,7 +154,7 @@ export async function POST(req: Request) {
             }
           }
 
-          fileStream.end();
+          await new Promise<void>((r) => fileStream.end(r));
           estadoGlobal.progresso = 100;
           estadoGlobal.concluido = true;
           estadoGlobal.emAndamento = false;
@@ -139,9 +168,10 @@ export async function POST(req: Request) {
             });
             child.unref();
           }
-        } catch (err: any) {
+        } catch (err: unknown) {
           console.error("Erro durante o download do update:", err);
-          estadoGlobal.erro = err?.message || "Erro durante transferência do arquivo.";
+          estadoGlobal.erro =
+            (err instanceof Error && err.message) || "Erro durante transferência do arquivo.";
           estadoGlobal.emAndamento = false;
           estadoGlobal.mensagem = "Falha no download.";
         }

@@ -685,7 +685,9 @@ export default function ProdutosPage() {
     }
   }
 
-  function normalizarClienteApi(item: any): Cliente | null {
+  function normalizarClienteApi(
+    item?: Partial<Cliente> & { nome?: string; telefone?: string } | null
+  ): Cliente | null {
   const id = String(item?.id || "").trim();
   const name = String(item?.name || item?.nome || "").trim();
 
@@ -951,6 +953,7 @@ export default function ProdutosPage() {
 
   useEffect(() => {
     const preferencia = localStorage.getItem("nio_os_imprimir_recibo_produto");
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- localStorage só existe no cliente; init lazy causaria hydration mismatch
     setImprimirRecibo(preferencia === "sim");
     carregarConfiguracoes();
   }, []);
@@ -959,9 +962,8 @@ export default function ProdutosPage() {
     if (carregandoPermissoes || carregandoModuloProdutos) return;
 
     if (podeAcessar && moduloProdutosAtivo) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- busca de dados; o loader marca carregando
       carregarProdutos();
-    } else {
-      setCarregando(false);
     }
   }, [
     carregandoPermissoes,
@@ -969,6 +971,16 @@ export default function ProdutosPage() {
     podeAcessar,
     moduloProdutosAtivo,
   ]);
+
+  // Sem acesso não há o que carregar (ajuste durante o render)
+  if (
+    !carregandoPermissoes &&
+    !carregandoModuloProdutos &&
+    !(podeAcessar && moduloProdutosAtivo) &&
+    carregando
+  ) {
+    setCarregando(false);
+  }
 
   if (carregandoPermissoes || carregandoModuloProdutos || carregando) {
     return (

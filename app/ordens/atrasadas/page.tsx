@@ -220,7 +220,7 @@ export default function OrdensAtrasadasPage() {
   const [carregando, setCarregando] = useState(true);
   const [mensagem, setMensagem] = useState("");
 
-  const ordens = dados?.ordens || [];
+  const ordens = useMemo(() => dados?.ordens || [], [dados?.ordens]);
 
   const resumo = useMemo<ResumoAtrasadas>(() => {
     if (dados?.resumo) {
@@ -255,7 +255,7 @@ export default function OrdensAtrasadasPage() {
       ).length,
       emReparo: ordens.filter((ordem) => ordem.status === "EM_REPARO").length,
     };
-  }, [dados?.resumo, ordens]);
+  }, [dados, ordens]);
 
   const financeiroLiberado =
     podeVerValoresOperacionais && dados?.financeiroLiberado !== false;
@@ -308,16 +308,19 @@ export default function OrdensAtrasadasPage() {
   useEffect(() => {
     if (carregandoPermissoes) return;
 
-    if (!podeAcessar) {
-      setDados(null);
-      setMensagem("");
-      setCarregando(false);
-      return;
-    }
+    if (!podeAcessar) return;
 
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- carregarOrdens marca carregando e é só buscar dados
     carregarOrdens();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [carregandoPermissoes, podeAcessar]);
+
+  // Sem permissão: limpa estado durante o render
+  if (!carregandoPermissoes && !podeAcessar && (dados || mensagem || carregando)) {
+    setDados(null);
+    setMensagem("");
+    setCarregando(false);
+  }
 
   if (carregandoPermissoes || carregando) {
     return (

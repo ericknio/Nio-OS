@@ -7,6 +7,7 @@
  */
 
 import PDFDocument from "pdfkit";
+import type { Prisma } from "@prisma/client";
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { caminhoUploadPublico } from "@/lib/runtimeStorage";
@@ -112,7 +113,7 @@ function formatarDataHora(data: unknown) {
  * @returns Booleano indicando se a logo foi desenhada com sucesso
  */
 function desenharLogoRecibo(
-  doc: any,
+  doc: PDFKit.PDFDocument,
   logoUrl: string | null | undefined,
   ..._resto: unknown[]
 ) {
@@ -147,7 +148,9 @@ function gerarPDFRecibo({
   ordem,
   empresa,
 }: {
-  ordem: any;
+  ordem: Prisma.ServiceOrderGetPayload<{
+    include: { customer: true; finalization: true; payments: true };
+  }>;
   empresa: ConfiguracoesSistema;
 }): Promise<Buffer> {
   return new Promise((resolve, reject) => {
@@ -417,7 +420,7 @@ doc.y = 122;
           .fillColor("#64748b")
           .text("Nenhum pagamento detalhado registrado.");
       } else {
-        pagamentos.forEach((pagamento: any, index: number) => {
+        pagamentos.forEach((pagamento, index: number) => {
           const y = doc.y;
 
           doc

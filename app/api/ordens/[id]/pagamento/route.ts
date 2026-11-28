@@ -226,8 +226,12 @@ export async function PATCH(request: Request, context: RouteContext) {
         throw new Error(`PAGAMENTO_EXCEDE_100:${percentualJaPago}`);
       }
 
+      // A parcela que fecha 100% leva o resto, senão o arredondamento de cada parcela perde centavos.
       const valorPagamento = Number(
-        ((totalAmount * paymentPercent) / 100).toFixed(2)
+        (novoPercentualTotal >= 100
+          ? totalAmount - valorJaPago
+          : (totalAmount * paymentPercent) / 100
+        ).toFixed(2)
       );
 
       const novoValorPago = Number((valorJaPago + valorPagamento).toFixed(2));

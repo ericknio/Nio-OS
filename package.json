@@ -1,12 +1,13 @@
 {
   "name": "sistema-os",
-  "version": "0.1.5",
+  "version": "0.1.6",
   "private": true,
   "scripts": {
     "dev": "next dev --webpack",
     "build": "next build --webpack",
     "start": "next start",
     "lint": "eslint",
+    "test": "node --experimental-strip-types --test \"scripts/testes/*.test.mts\"",
     "prisma:generate": "prisma generate",
     "backup": "node scripts/backup-local.js",
     "restore": "node scripts/restore-local.js",
@@ -28,7 +29,7 @@
   },
   "dependencies": {
     "@prisma/client": "6.19.3",
-    "next": "^16.2.10",
+    "next": "^16.4.6",
     "next-themes": "^0.4.6",
     "pdfkit": "^0.19.1",
     "qrcode": "^1.5.4",
@@ -45,7 +46,7 @@
     "electron": "^43.2.0",
     "electron-builder": "^26.15.3",
     "eslint": "^9",
-    "eslint-config-next": "16.2.10",
+    "eslint-config-next": "16.4.6",
     "prisma": "6.19.3",
     "tailwindcss": "^4",
     "typescript": "^5"

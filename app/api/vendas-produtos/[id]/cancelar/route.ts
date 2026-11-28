@@ -15,7 +15,7 @@
  */
 
 import { NextResponse } from "next/server";
-import { ProductSaleStatus, StockMovementType } from "@prisma/client";
+import { type Prisma, ProductSaleStatus, StockMovementType } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { exigirModuloProdutosAtivoApi } from "@/lib/moduloProdutos";
 import {
@@ -94,7 +94,10 @@ function numero(valor: unknown) {
  * @param financeiroSensivelLiberado - Se o usuário tem permissão financeira
  * @returns Objeto protegido para retorno na resposta HTTP
  */
-function protegerVenda(venda: any, financeiroSensivelLiberado: boolean) {
+function protegerVenda(
+  venda: Prisma.ProductSaleGetPayload<{ include: { items: true } }>,
+  financeiroSensivelLiberado: boolean,
+) {
   if (financeiroSensivelLiberado) {
     return {
       ...venda,
@@ -105,7 +108,7 @@ function protegerVenda(venda: any, financeiroSensivelLiberado: boolean) {
       profitAmount: numero(venda.profitAmount),
       totalAmount: numero(venda.totalAmount),
       items: Array.isArray(venda.items)
-        ? venda.items.map((item: any) => ({
+        ? venda.items.map((item) => ({
             ...item,
             unitPrice: numero(item.unitPrice),
             unitCost: numero(item.unitCost),
@@ -129,7 +132,7 @@ function protegerVenda(venda: any, financeiroSensivelLiberado: boolean) {
     profitAmount: null,
     totalAmount: numero(venda.totalAmount),
     items: Array.isArray(venda.items)
-      ? venda.items.map((item: any) => ({
+      ? venda.items.map((item) => ({
           ...item,
           unitPrice: numero(item.unitPrice),
           unitCost: null,

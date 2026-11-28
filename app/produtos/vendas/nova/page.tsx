@@ -483,19 +483,17 @@ export default function FrenteDeCaixaPDVPage() {
 
   useEffect(() => {
     const pref = localStorage.getItem("nio_os_imprimir_recibo_produto");
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- localStorage só existe no cliente; init lazy causaria hydration mismatch
     setImprimirRecibo(pref === "sim");
     carregarConfiguracoes();
     carregarProdutos();
     carregarAtendentes();
   }, []);
 
-  useEffect(() => {
-    if (usuario?.id && usuario.role === "ATENDENTE") {
-      setFormVenda((prev) =>
-        prev.attendantUserId ? prev : { ...prev, attendantUserId: usuario.id }
-      );
-    }
-  }, [usuario]);
+  // Atendente logado vira o atendente da venda (ajuste durante o render)
+  if (usuario?.id && usuario.role === "ATENDENTE" && !formVenda.attendantUserId) {
+    setFormVenda((prev) => ({ ...prev, attendantUserId: usuario.id }));
+  }
 
   // Adicionar produto ao carrinho
   function adicionarProduto(produto: Produto, qtdParam?: number) {
@@ -677,7 +675,7 @@ export default function FrenteDeCaixaPDVPage() {
           ? data.clientes
           : [];
       setClientes(
-        lista.map((c: any) => ({
+        lista.map((c: Partial<Cliente> & { nome?: string; telefone?: string }) => ({
           id: String(c.id),
           name: String(c.name || c.nome || ""),
           whatsapp: c.whatsapp || c.telefone,
@@ -991,7 +989,7 @@ export default function FrenteDeCaixaPDVPage() {
               <div className="absolute left-3 right-3 top-full mt-1 z-40 max-h-72 overflow-y-auto rounded-2xl bg-white dark:bg-slate-900 shadow-2xl border border-blue-200 dark:border-slate-700 p-2 divide-y divide-slate-100 dark:divide-slate-800">
                 {produtosFiltrados.length === 0 ? (
                   <div className="p-4 text-center text-xs font-bold text-slate-400">
-                    Nenhum produto ativo encontrado para "{produtoBusca}".
+                    Nenhum produto ativo encontrado para &quot;{produtoBusca}&quot;.
                   </div>
                 ) : (
                   produtosFiltrados.map((p, idx) => (

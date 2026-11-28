@@ -203,6 +203,7 @@ export default function BackupRestoreCard({
   }
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- carregarBackups também é usado em ações do usuário e precisa marcar carregando
     carregarBackups();
   }, [podeEditar]);
 

@@ -27,7 +27,7 @@ function mensagemEhSucesso(mensagem: string) {
  */
 export default function LogoUpload({ podeEditar = true }: LogoUploadProps) {
   const [arquivo, setArquivo] = useState<File | null>(null);
-  const [preview, setPreview] = useState(`/uploads/logo.png?v=${Date.now()}`);
+  const [preview, setPreview] = useState(() => `/uploads/logo.png?v=${Date.now()}`);
   const [salvando, setSalvando] = useState(false);
   const [mensagem, setMensagem] = useState("");
 

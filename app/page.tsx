@@ -333,6 +333,7 @@ export default function HomePage() {
 
   useEffect(() => {
     const preferencia = localStorage.getItem("nio_os_mostrar_valores");
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- localStorage só existe no cliente; init lazy causaria hydration mismatch
     setMostrarValores(preferencia === "sim");
   }, []);
 
@@ -342,6 +343,7 @@ export default function HomePage() {
       router.replace(primeiraRotaLiberada());
       return;
     }
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- carregarPainel também é acionada por botão e marca carregando
     carregarPainel();
   }, [carregandoPermissoes]);
 

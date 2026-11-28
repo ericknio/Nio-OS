@@ -284,9 +284,6 @@ export default function FinalizarOrdemPage() {
 
   async function carregarOrdem() {
     try {
-      setCarregando(true);
-      setMensagem("");
-
       const resposta = await fetch(`/api/ordens/${id}`, {
         cache: "no-store",
       });
@@ -398,6 +395,7 @@ export default function FinalizarOrdemPage() {
   }
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- busca de dados na montagem; setState só após await
     carregarOrdem();
   }, []);
 

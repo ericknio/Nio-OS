@@ -323,8 +323,8 @@ export default function MinhaContaPage() {
       return;
     }
 
-    if (formSenha.novaSenha.length < 6) {
-      setMensagem("A nova senha precisa ter pelo menos 6 caracteres.");
+    if (formSenha.novaSenha.length < 8) {
+      setMensagem("A nova senha precisa ter pelo menos 8 caracteres.");
       return;
     }
 
@@ -396,6 +396,7 @@ export default function MinhaContaPage() {
       return;
     }
 
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- carregarUsuario também é acionada por botão e marca carregando
     carregarUsuario();
   }, [carregandoPermissoes, router, usuarioPermissoes]);
 
@@ -590,7 +591,7 @@ export default function MinhaContaPage() {
                     value={formSenha.novaSenha}
                     disabled={bloqueandoSenha}
                     onChange={(valor) => atualizarSenha("novaSenha", valor)}
-                    placeholder="Mínimo 6 caracteres"
+                    placeholder="Mínimo 8 caracteres"
                     required
                   />
 

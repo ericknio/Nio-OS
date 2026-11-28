@@ -20,10 +20,17 @@ const globalForPrisma = globalThis as unknown as {
  * Instância única (Singleton) do PrismaClient compartilhada por toda a aplicação.
  * Em desenvolvimento, preserva a instância no objeto globalThis.
  */
+// SQLite com várias conexões trava transações concorrentes (leitura→escrita); uma conexão faz o Prisma enfileirar.
+function urlSqliteConexaoUnica(url = process.env.DATABASE_URL || "") {
+  if (!url.startsWith("file:") || /[?&]connection_limit=/.test(url)) return url || undefined;
+  return `${url}${url.includes("?") ? "&" : "?"}connection_limit=1`;
+}
+
 export const prisma =
   globalForPrisma.prisma ??
   new PrismaClient({
     log: ["error", "warn"],
+    datasourceUrl: urlSqliteConexaoUnica(),
   });
 
 if (process.env.NODE_ENV !== "production") {

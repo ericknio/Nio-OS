@@ -7,6 +7,7 @@
  */
 
 import PDFDocument from "pdfkit";
+import type { Prisma } from "@prisma/client";
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { exigirPermissaoApi } from "@/lib/permissaoApi";
@@ -110,7 +111,9 @@ function gerarPDFPagamentos({
   dataInicial,
   dataFinal,
 }: {
-  pagamentos: any[];
+  pagamentos: Prisma.ServiceOrderPaymentGetPayload<{
+    include: { serviceOrder: { include: { customer: true } } };
+  }>[];
   dataInicial: Date;
   dataFinal: Date;
 }): Promise<Buffer> {

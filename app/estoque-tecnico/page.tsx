@@ -761,12 +761,15 @@ export default function EstoqueTecnicoPage() {
 
   useEffect(() => {
     if (carregandoPermissoes) return;
-    if (!podeVer) {
-      setLoading(false);
-      return;
-    }
+    if (!podeVer) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- busca de dados; loadList marca loading
     loadList(1);
   }, [carregandoPermissoes, podeVer]);
+
+  // Sem permissão não há o que carregar (ajuste durante o render)
+  if (!carregandoPermissoes && !podeVer && loading) {
+    setLoading(false);
+  }
 
   if (carregandoPermissoes || loading) {
     return (

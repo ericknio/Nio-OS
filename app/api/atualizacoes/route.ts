@@ -56,7 +56,7 @@ async function consultarGitHubReleases(repo: string): Promise<ReleaseInfo | null
 
     // Localizar executável de instalação nos assets (.exe)
     const assetExe = Array.isArray(data.assets)
-      ? data.assets.find((a: any) =>
+      ? data.assets.find((a: { name?: string; size?: number }) =>
           String(a?.name || "").toLowerCase().endsWith(".exe")
         )
       : null;

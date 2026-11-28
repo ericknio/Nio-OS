@@ -374,13 +374,16 @@ export default function GarantiasPage() {
   useEffect(() => {
     if (carregandoPermissoes) return;
 
-    if (!podeVerGarantias) {
-      setCarregando(false);
-      return;
-    }
+    if (!podeVerGarantias) return;
 
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- busca de dados; o loader marca carregando
     carregarGarantias();
   }, [carregandoPermissoes, podeVerGarantias]);
+
+  // Sem permissão não há o que carregar (ajuste durante o render)
+  if (!carregandoPermissoes && !podeVerGarantias && carregando) {
+    setCarregando(false);
+  }
 
   if (carregandoPermissoes) {
     return (

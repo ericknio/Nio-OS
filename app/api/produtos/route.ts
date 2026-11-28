@@ -7,7 +7,7 @@
  */
 
 import { NextResponse } from "next/server";
-import { type Prisma, ProductSaleStatus } from "@prisma/client";
+import { type Prisma, type Product, ProductSaleStatus } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { exigirModuloProdutosAtivoApi } from "@/lib/moduloProdutos";
 import {
@@ -106,7 +106,7 @@ function calcularProduto(produto: {
  * @param soldQuantity - Quantidade total vendida historicamente
  * @returns Produto formatado
  */
-function formatarProduto(produto: any, soldQuantity = 0) {
+function formatarProduto(produto: Product, soldQuantity = 0) {
   const calculos = calcularProduto(produto);
 
   return {
@@ -134,13 +134,16 @@ function formatarProduto(produto: any, soldQuantity = 0) {
  * @param financeiroSensivelLiberado - Indicador de permissão do usuário
  * @returns Produto com dados sensíveis preservados ou ofuscados
  */
-function protegerProduto(produto: any, financeiroSensivelLiberado: boolean) {
+function protegerProduto(
+  produto: ReturnType<typeof formatarProduto>,
+  financeiroSensivelLiberado: boolean,
+) {
   const valorEstoqueVenda = produto.unlimitedStock
     ? null
-    : numero(produto.salePrice) * produto.stockQuantity;
+    : numero(produto.salePrice) * (produto.stockQuantity ?? 0);
   const valorEstoqueCusto = produto.unlimitedStock
     ? null
-    : numero(produto.costPrice) * produto.stockQuantity;
+    : numero(produto.costPrice) * (produto.stockQuantity ?? 0);
 
   if (financeiroSensivelLiberado) {
     return {
@@ -375,20 +378,20 @@ export async function GET(request: Request) {
 
     const valorEstoqueVenda = produtosAtivos.reduce((total, produto) => {
       if (produto.unlimitedStock) return total;
-      return total + produto.salePrice * produto.stockQuantity;
+      return total + produto.salePrice * (produto.stockQuantity ?? 0);
     }, 0);
 
     const valorEstoqueCusto = financeiroSensivelLiberado
       ? produtosAtivos.reduce((total, produto) => {
           if (produto.unlimitedStock) return total;
-          return total + produto.costPrice * produto.stockQuantity;
+          return total + produto.costPrice * (produto.stockQuantity ?? 0);
         }, 0)
       : null;
 
     const lucroPotencial = financeiroSensivelLiberado
       ? produtosAtivos.reduce((total, produto) => {
           if (produto.unlimitedStock) return total;
-          return total + produto.profitAmount * produto.stockQuantity;
+          return total + produto.profitAmount * (produto.stockQuantity ?? 0);
         }, 0)
       : null;
 

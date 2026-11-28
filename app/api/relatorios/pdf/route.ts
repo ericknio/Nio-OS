@@ -169,12 +169,64 @@ function cortar(textoOriginal: unknown, tamanho: number) {
   return `${valor.slice(0, tamanho - 3)}...`;
 }
 
+// Forma das linhas lidas do JSON de /api/relatorios (OS, modelos, equipamentos, clientes e técnicos).
+type RegistroOS = {
+  [campo: string]: unknown;
+  osNumber?: number | string;
+  numeroOS?: number | string;
+  numero?: number | string;
+  orderNumber?: number | string;
+  customer?: { name?: string };
+  cliente?: { name?: string; nome?: string };
+  customerName?: string;
+  clienteNome?: string;
+  nomeCliente?: string;
+  nomeEquipamento?: string;
+  equipmentType?: string;
+  equipmentOther?: string;
+  equipamento?: string;
+  tipoEquipamento?: string;
+  aparelho?: string;
+  totalAmount?: number;
+  valorTotal?: number;
+  total?: number;
+  valorServico?: number;
+  valorRecebido?: number;
+  quantidade?: number;
+  count?: number;
+  totalOrdens?: number;
+  _count?: Record<string, number | undefined>;
+  status?: string;
+  nome?: string;
+  name?: string;
+  modelo?: string;
+  tipo?: string;
+  brand?: string;
+  model?: string;
+};
+
+type RelatorioOS = {
+  [campo: string]: unknown;
+  resumo?: Record<string, number>;
+  modelosMaisConsertados?: RegistroOS[];
+  modelos?: RegistroOS[];
+  equipamentosMaisConsertados?: RegistroOS[];
+  equipamentos?: RegistroOS[];
+  clientesMaisAtivos?: RegistroOS[];
+  clientesAtivos?: RegistroOS[];
+  clientes?: RegistroOS[];
+  ordens?: RegistroOS[];
+  listaOrdens?: RegistroOS[];
+  ordensPeriodo?: RegistroOS[];
+  tecnicosFinanceiros?: RegistroOS[];
+};
+
 /**
  * Obtém o número legível e padronizado da Ordem de Serviço com padding de zeros.
  * @param ordem - Objeto da OS
  * @returns Número da OS (ex: '042') ou '-'
  */
-function numeroOS(ordem: any) {
+function numeroOS(ordem: RegistroOS) {
   const valor =
     ordem?.osNumber ??
     ordem?.numeroOS ??
@@ -192,7 +244,7 @@ function numeroOS(ordem: any) {
  * @param ordem - Objeto da OS
  * @returns Nome do cliente
  */
-function nomeCliente(ordem: any) {
+function nomeCliente(ordem: RegistroOS) {
   return (
     ordem?.customer?.name ||
     ordem?.cliente?.name ||
@@ -209,7 +261,7 @@ function nomeCliente(ordem: any) {
  * @param ordem - Objeto da OS
  * @returns Nome legível do equipamento
  */
-function nomeEquipamento(ordem: any) {
+function nomeEquipamento(ordem: RegistroOS) {
   if (ordem?.nomeEquipamento) {
     return ordem.nomeEquipamento;
   }
@@ -235,7 +287,7 @@ function nomeEquipamento(ordem: any) {
  * @param ordem - Objeto da OS
  * @returns Valor numérico
  */
-function valorOrdem(ordem: any) {
+function valorOrdem(ordem: RegistroOS) {
   return (
     ordem?.totalAmount ??
     ordem?.valorTotal ??
@@ -251,7 +303,7 @@ function valorOrdem(ordem: any) {
  * @param item - Objeto contendo propriedade de contagem
  * @returns Número seguro
  */
-function totalItem(item: any) {
+function totalItem(item: RegistroOS) {
   const valor =
     item?.total ??
     item?.quantidade ??
@@ -276,7 +328,7 @@ function totalItem(item: any) {
  * @returns Promise com o Buffer binário do PDF
  */
 async function gerarBufferPDF(
-  relatorio: any,
+  relatorio: RelatorioOS,
   empresa: EmpresaConfig,
   periodoInicio: string,
   periodoFim: string
@@ -445,7 +497,7 @@ async function gerarBufferPDF(
 
       tituloSecao("Resumo operacional");
 
-      const resumo = relatorio?.resumo || {};
+      const resumo: Record<string, number> = relatorio?.resumo || {};
 
       const totalOS = resumo.totalOS ?? resumo.totalOrdens ?? 0;
       const abertas = resumo.osAbertas ?? resumo.ordensAbertas ?? resumo.abertas ?? 0;
@@ -536,7 +588,7 @@ async function gerarBufferPDF(
         relatorio?.modelos ||
         [];
 
-      const listaModelos =
+      const listaModelos: RegistroOS[] =
         Array.isArray(modelos) && modelos.length > 0
           ? modelos
           : (() => {
@@ -567,7 +619,7 @@ async function gerarBufferPDF(
       if (Array.isArray(listaModelos) && listaModelos.length > 0) {
         tituloSecao("Top 5 modelos mais consertados");
 
-        listaModelos.slice(0, 5).forEach((item: any, index: number) => {
+        listaModelos.slice(0, 5).forEach((item, index: number) => {
           verificarEspaco(18);
 
           const nome =
@@ -594,7 +646,7 @@ async function gerarBufferPDF(
       if (Array.isArray(equipamentos) && equipamentos.length > 0) {
         tituloSecao("Top 5 equipamentos mais consertados");
 
-        equipamentos.slice(0, 5).forEach((item: any, index: number) => {
+        equipamentos.slice(0, 5).forEach((item, index: number) => {
           verificarEspaco(18);
 
           const nome =
@@ -625,7 +677,7 @@ async function gerarBufferPDF(
       if (Array.isArray(clientes) && clientes.length > 0) {
         tituloSecao("Top 5 clientes que mais consertam");
 
-        clientes.slice(0, 5).forEach((item: any, index: number) => {
+        clientes.slice(0, 5).forEach((item, index: number) => {
           verificarEspaco(18);
 
           const nome =
@@ -715,11 +767,11 @@ async function gerarBufferPDF(
 
         cabecalhoTabela();
 
-        ordens.forEach((ordem: any) => {
+        ordens.forEach((ordem) => {
           verificarEspaco(24);
 
           const y = doc.y;
-          const status = nomesStatus[ordem?.status] || ordem?.status || "-";
+          const status = nomesStatus[ordem?.status ?? ""] || ordem?.status || "-";
           const custoRastreado = ordem?.costTracked !== false;
           const lucroDisponivel =
             custoRastreado &&
@@ -817,7 +869,7 @@ async function gerarBufferPDF(
  * @returns Promise com o Buffer binário do PDF
  */
 async function gerarBufferPDFTecnicos(
-  relatorio: any,
+  relatorio: RelatorioOS,
   empresa: EmpresaConfig,
   periodoInicio: string,
   periodoFim: string,
@@ -846,19 +898,19 @@ async function gerarBufferPDFTecnicos(
       const tecnicos = todos
         ? tecnicosBase
         : tecnicosBase.filter(
-            (item: any) => item?.technicianKey === tecnicoFiltro
+            (item) => item?.technicianKey === tecnicoFiltro
           );
       const ordensBase = Array.isArray(relatorio?.ordens)
         ? relatorio.ordens
         : [];
       const ordens = ordensBase.filter(
-        (ordem: any) =>
+        (ordem) =>
           Boolean(ordem?.technicianReportKey) &&
           (todos || ordem?.technicianReportKey === tecnicoFiltro)
       );
 
-      const resumo = tecnicos.reduce(
-        (acc: any, item: any) => ({
+      const resumo = tecnicos.reduce<Record<string, number>>(
+        (acc, item) => ({
           totalOrders: acc.totalOrders + Number(item?.totalOrders || 0),
           grossProfitGenerated:
             acc.grossProfitGenerated +
@@ -1053,7 +1105,7 @@ async function gerarBufferPDFTecnicos(
       if (!ehApenasTecnico && todos && tecnicos.length > 0) {
         tituloSecao("Resumo por técnico");
 
-        tecnicos.forEach((tecnico: any, index: number) => {
+        tecnicos.forEach((tecnico, index: number) => {
           verificarEspaco(30);
 
           doc
@@ -1096,7 +1148,7 @@ async function gerarBufferPDFTecnicos(
           .fillColor("#555555")
           .text("Nenhuma OS encontrada para esta seleção.", margin, doc.y);
       } else {
-        ordens.forEach((ordem: any) => {
+        ordens.forEach((ordem) => {
           verificarEspaco(42);
 
           const rastreada =
@@ -1328,7 +1380,7 @@ const relatorioResponse = await fetch(urlRelatorio.toString(), {
     if (modo === "tecnicos" && tecnicoFiltro !== "TODOS") {
       const existe = Array.isArray(relatorio?.tecnicosFinanceiros)
         ? relatorio.tecnicosFinanceiros.some(
-            (item: any) => item?.technicianKey === tecnicoFiltro
+            (item: RegistroOS) => item?.technicianKey === tecnicoFiltro
           )
         : false;
 

@@ -292,11 +292,15 @@ export default function FinanceiroGeralPage() {
     if (carregandoPermissoes) return;
 
     if (podeAcessar) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- busca de dados; o loader marca carregando
       carregarFinanceiro();
-    } else {
-      setCarregando(false);
     }
   }, [carregandoPermissoes, podeAcessar]);
+
+  // Sem permissão não há o que carregar (ajuste durante o render)
+  if (!carregandoPermissoes && !podeAcessar && carregando) {
+    setCarregando(false);
+  }
 
   if (carregandoPermissoes || carregando) {
     return (

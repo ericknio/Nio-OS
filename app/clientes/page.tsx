@@ -257,13 +257,16 @@ export default function ClientesPage() {
     if (carregandoPermissoes) return;
 
     if (podeVerClientes) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- busca de dados; o loader também é reutilizado após ações
       carregarClientes();
-      return;
     }
+  }, [carregandoPermissoes, podeVerClientes]);
 
+  // Sem permissão: limpa a lista durante o render
+  if (!carregandoPermissoes && !podeVerClientes && (clientes.length > 0 || carregando)) {
     setClientes([]);
     setCarregando(false);
-  }, [carregandoPermissoes, podeVerClientes]);
+  }
 
   if (carregandoPermissoes || carregando) {
     return (

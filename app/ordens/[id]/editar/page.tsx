@@ -567,13 +567,16 @@ export default function EditarOrdemPage() {
   useEffect(() => {
     if (carregandoPermissoes) return;
 
-    if (!podeEditarOrdem) {
-      setCarregando(false);
-      return;
-    }
+    if (!podeEditarOrdem) return;
 
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- busca de dados; o loader marca carregando
     carregarDados();
   }, [carregandoPermissoes, podeEditarOrdem, id]);
+
+  // Sem permissão não há o que carregar (ajuste durante o render)
+  if (!carregandoPermissoes && !podeEditarOrdem && carregando) {
+    setCarregando(false);
+  }
 
   if (carregandoPermissoes || carregando) {
     return (

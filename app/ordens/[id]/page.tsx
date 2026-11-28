@@ -380,13 +380,16 @@ export default function DetalhesOrdemPage() {
   useEffect(() => {
     if (carregandoPermissoes) return;
 
-    if (!podeVerOrdem) {
-      setCarregando(false);
-      return;
-    }
+    if (!podeVerOrdem) return;
 
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- busca de dados; o loader marca carregando
     carregarOrdem();
   }, [carregandoPermissoes, podeVerOrdem, id]);
+
+  // Sem permissão não há o que carregar (ajuste durante o render)
+  if (!carregandoPermissoes && !podeVerOrdem && carregando) {
+    setCarregando(false);
+  }
 
   const dadosCalculados = useMemo(() => {
     if (!ordem) {

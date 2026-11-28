@@ -91,6 +91,7 @@ export default function AtualizacoesPage() {
   }
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- verificarAtualizacoes é reutilizada em ações do usuário e marca carregando
     verificarAtualizacoes(false);
   }, []);
 
@@ -167,11 +168,12 @@ export default function AtualizacoesPage() {
           "O assistente de instalação foi aberto na sua máquina. Siga os passos na janela do instalador. Seus dados e configurações continuarão totalmente preservados."
         );
       }
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error(err);
-      setStatusDownload(err?.message || "O instalador foi preparado e pode ser iniciado manualmente.");
+      const erroMsg = err instanceof Error ? err.message : "";
+      setStatusDownload(erroMsg || "O instalador foi preparado e pode ser iniciado manualmente.");
       setTipoMensagem("erro");
-      setMensagem(err?.message || "Houve um problema durante o download da atualização.");
+      setMensagem(erroMsg || "Houve um problema durante o download da atualização.");
     } finally {
       setBaixando(false);
     }

@@ -187,9 +187,6 @@ export default function PagamentoOrdemPage() {
 
   async function carregarOrdem() {
     try {
-      setCarregando(true);
-      setMensagem("");
-
       const response = await fetch(`/api/ordens/${id}`, {
         cache: "no-store",
       });
@@ -287,6 +284,7 @@ export default function PagamentoOrdemPage() {
   }
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- busca de dados na montagem; setState só após await
     carregarOrdem();
   }, []);
 

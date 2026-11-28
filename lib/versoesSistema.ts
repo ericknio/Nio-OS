@@ -36,12 +36,62 @@ export type ReleaseInfo = {
 /**
  * Versão atual em execução do software Nio-OS Desktop.
  */
-export const VERSAO_ATUAL_SISTEMA = "0.1.5";
+export const VERSAO_ATUAL_SISTEMA = "0.1.6";
 
 /**
  * Histórico decrescente de releases publicados com seus respectivos changelogs.
  */
 export const HISTORICO_RELEASES: ReleaseInfo[] = [
+  {
+    version: "0.1.6",
+    titulo: "Código Aberto, Segurança e Correções",
+    data: "28/11/2026",
+    downloadUrl: "/release/Nio-OS%20Setup%200.1.6.exe",
+    resumo:
+      "Versão de código aberto, sem licença e sem login na nuvem, com correções de segurança, de pagamentos e de numeração de O.S.",
+    itens: [
+      {
+        tipo: "modificado",
+        titulo: "Sem licença e sem login na nuvem",
+        descricao:
+          "Removida a tela de login do painel cloud. O sistema funciona sem ativação; o login local de técnicos e atendentes continua.",
+      },
+      {
+        tipo: "corrigido",
+        titulo: "Atualização automática restrita ao administrador",
+        descricao:
+          "Somente administradores baixam e instalam atualizações, e apenas de releases oficiais do GitHub.",
+      },
+      {
+        tipo: "corrigido",
+        titulo: "Proteção de anexos e da API",
+        descricao:
+          "Toda a API exige login, inclusive arquivos; anexos de O.S. antigos não ficam mais acessíveis sem autenticação.",
+      },
+      {
+        tipo: "corrigido",
+        titulo: "Centavos em pagamentos parciais",
+        descricao:
+          "Pagamentos em parcelas percentuais agora somam exatamente o total da O.S.",
+      },
+      {
+        tipo: "corrigido",
+        titulo: "Abertura simultânea de O.S. e vendas",
+        descricao:
+          "Vários terminais abrindo O.S. ou vendas ao mesmo tempo não geram mais erro nem número repetido.",
+      },
+      {
+        tipo: "modificado",
+        titulo: "Senhas novas com no mínimo 8 caracteres",
+        descricao: "Senhas já cadastradas continuam funcionando.",
+      },
+      {
+        tipo: "modificado",
+        titulo: "Next.js atualizado",
+        descricao: "Atualização do framework com correções de segurança críticas.",
+      },
+    ],
+  },
   {
     version: "0.1.5",
     titulo: "Edição 100% Local Desbloqueada (Uso Vitalício)",

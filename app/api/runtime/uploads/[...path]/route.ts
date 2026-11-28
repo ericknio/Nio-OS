@@ -98,6 +98,11 @@ export async function GET(_request: Request, contexto: Contexto) {
       return NextResponse.json({ message: "Arquivo não informado." }, { status: 400 });
     }
 
+    // Anexos de OS exigem RBAC: use /api/uploads/anexos/[arquivo]. Esta rota escapa do proxy (path com ponto).
+    if (partesSeguras(partes)[0]?.toLowerCase() === "anexos") {
+      return NextResponse.json({ message: "Arquivo não encontrado." }, { status: 404 });
+    }
+
     const arquivo = caminhoUploadRuntime(partes);
     const stat = await fs.stat(arquivo);
 

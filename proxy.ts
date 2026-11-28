@@ -3,7 +3,7 @@
  * @description Proxy/Middleware de segurança, controle de autenticação e proteção contra CSRF no Nio-OS.
  *
  * Pilares de Segurança:
- * 1. Sessão Criptografada: Valida tokens de sessão assinados com HMAC-SHA256 via Web Crypto API nativa (`crypto.subtle`).
+ * 1. Sessão Criptografada: Valida tokens de sessão assinados com HMAC-SHA256 (lib/sessaoToken.ts, runtime Node.js do proxy).
  * 2. Proteção CSRF / Cross-Site Request Forgery:
  *    - Inspeciona os cabeçalhos `Origin`, `Host` e `Sec-Fetch-Site` em métodos mutáveis (`POST`, `PUT`, `PATCH`, `DELETE`).
  *    - Bloqueia requisições originadas fora do mesmo host com status 403 Forbidden.
@@ -18,21 +18,7 @@
  */
 
 import { NextRequest, NextResponse } from "next/server";
-
-/**
- * Nome do cookie HTTP que armazena o token de sessão assinado.
- */
-const COOKIE_NAME = "nio_os_session";
-
-/**
- * Segredo padrão utilizado estritamente em ambiente de desenvolvimento local caso `AUTH_SECRET` não esteja definido.
- */
-const DEV_AUTH_SECRET = "nio-os-dev-secret-change-this";
-
-/**
- * Tempo máximo de vida da sessão do operador (30 dias em milissegundos).
- */
-const SESSION_MAX_AGE_MS = 1000 * 60 * 60 * 24 * 30;
+import { COOKIE_NAME, lerTokenSessao } from "@/lib/sessaoToken";
 
 /**
  * Páginas visuais do sistema com acesso liberado a usuários não autenticados.
@@ -76,128 +62,6 @@ function apiEhPublica(pathname: string) {
   return APIS_PUBLICAS.some(
     (rota) => pathname === rota || pathname.startsWith(`${rota}/`)
   );
-}
-
-/**
- * Recupera a chave secreta para assinatura HMAC a partir da variável `AUTH_SECRET`.
- *
- * @returns String da chave secreta ou string vazia se ausente em produção
- */
-function authSecret() {
-  const secret = String(process.env.AUTH_SECRET || "").trim();
-
-  if (secret.length >= 32) return secret;
-
-  if (process.env.NODE_ENV !== "production") {
-    return DEV_AUTH_SECRET;
-  }
-
-  return "";
-}
-
-/**
- * Converte um ArrayBuffer binário em string Base64URL segura para URLs e cookies.
- *
- * @param buffer - Buffer com dados binários da assinatura
- * @returns String codificada em Base64URL
- */
-function base64Url(buffer: ArrayBuffer) {
-  const bytes = new Uint8Array(buffer);
-  let texto = "";
-
-  for (let i = 0; i < bytes.length; i++) {
-    texto += String.fromCharCode(bytes[i]);
-  }
-
-  return btoa(texto)
-    .replace(/=/g, "")
-    .replace(/\+/g, "-")
-    .replace(/\//g, "_");
-}
-
-/**
- * Decodifica uma string no formato Base64URL para texto ASCII original.
- *
- * @param valor - String Base64URL
- * @returns Texto decodificado
- */
-function decodificarBase64Url(valor: string) {
-  const base64 = valor.replace(/-/g, "+").replace(/_/g, "/");
-  const padding = "=".repeat((4 - (base64.length % 4)) % 4);
-
-  return atob(base64 + padding);
-}
-
-/**
- * Gera a assinatura criptográfica HMAC-SHA256 para um dado texto utilizando a Web Crypto API.
- *
- * @param valor - Conteúdo a ser assinado (payload do token)
- * @returns Assinatura codificada em Base64URL
- */
-async function assinar(valor: string) {
-  const secret = authSecret();
-
-  if (!secret) return "";
-
-  const encoder = new TextEncoder();
-
-  const chave = await crypto.subtle.importKey(
-    "raw",
-    encoder.encode(secret),
-    {
-      name: "HMAC",
-      hash: "SHA-256",
-    },
-    false,
-    ["sign"]
-  );
-
-  const assinatura = await crypto.subtle.sign(
-    "HMAC",
-    chave,
-    encoder.encode(valor)
-  );
-
-  return base64Url(assinatura);
-}
-
-/**
- * Valida a autenticidade e validade temporal de um token de sessão.
- *
- * @param token - Token no formato `payload.assinatura`
- * @returns True se o token for válido e não expirado; false caso contrário
- */
-async function tokenValido(token?: string) {
-  if (!token) return false;
-
-  const [payloadBase64, assinatura] = token.split(".");
-
-  if (!payloadBase64 || !assinatura) return false;
-
-  const assinaturaEsperada = await assinar(payloadBase64);
-
-  if (!assinaturaEsperada || assinatura !== assinaturaEsperada) {
-    return false;
-  }
-
-  try {
-    const payload = JSON.parse(decodificarBase64Url(payloadBase64));
-
-    if (!payload?.userId) return false;
-
-    const criadoEm = Number(payload.iat);
-
-    if (!Number.isFinite(criadoEm)) return false;
-
-    const agora = Date.now();
-
-    if (criadoEm > agora + 1000 * 60 * 5) return false;
-    if (agora - criadoEm > SESSION_MAX_AGE_MS) return false;
-
-    return true;
-  } catch {
-    return false;
-  }
 }
 
 /**
@@ -314,7 +178,7 @@ export async function proxy(request: NextRequest) {
   }
 
   const token = request.cookies.get(COOKIE_NAME)?.value;
-  const autenticado = await tokenValido(token);
+  const autenticado = Boolean(lerTokenSessao(token));
 
   if (autenticado) {
     return aplicarHeadersSeguranca(NextResponse.next(), true);
@@ -342,9 +206,10 @@ export async function proxy(request: NextRequest) {
 
 /**
  * Configuração de rotas interceptadas pelo middleware (matcher do Next.js).
- * Intercepta todas as rotas que não contenham extensão de arquivo estático, além da pasta protegida `/uploads/anexos/:path*`.
+ * Intercepta rotas sem extensão de arquivo, a pasta protegida `/uploads/anexos/:path*` e toda a `/api`
+ * (inclusive segmentos com ponto, ex.: /api/uploads/produtos/x.jpg).
  */
 export const config = {
-  matcher: ["/((?!.*\\..*).*)", "/uploads/anexos/:path*"],
+  matcher: ["/((?!.*\\..*).*)", "/uploads/anexos/:path*", "/api/:path*"],
 };
 

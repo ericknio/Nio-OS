@@ -101,8 +101,7 @@ function criarAvisoEnv(destinoRaiz) {
     "",
     "Nao rode preparar-local.bat em modo servidor no computador cliente.",
     "",
-  ].join("
-");
+  ].join("\n");
 
   fs.writeFileSync(
     path.join(destinoRaiz, "LEIA-ANTES-DE-INSTALAR.txt"),

@@ -520,20 +520,21 @@ export default function ClienteDetalhePage() {
   useEffect(() => {
     if (carregandoPermissoes) return;
 
-    if (!podeVerCliente) {
-      setCliente(null);
-      setCarregando(false);
-      return;
-    }
+    if (!podeVerCliente) return;
 
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- busca de dados na montagem/troca de id; o loader marca carregando
     carregarCliente();
   }, [carregandoPermissoes, podeVerCliente, id]);
 
-  useEffect(() => {
-    if (!podeEditarCliente && editando) {
-      setEditando(false);
-    }
-  }, [podeEditarCliente, editando]);
+  // Ajuste de estado durante o render (sem permissão: limpa cliente e edição)
+  if (!carregandoPermissoes && !podeVerCliente && (cliente || carregando)) {
+    setCliente(null);
+    setCarregando(false);
+  }
+
+  if (!podeEditarCliente && editando) {
+    setEditando(false);
+  }
 
   if (carregandoPermissoes || carregando) {
     return (

@@ -539,13 +539,16 @@ export default function ConfiguracoesPage() {
   useEffect(() => {
     if (carregandoPermissoes) return;
 
-    if (!podeEditarConfiguracoes) {
-      setCarregando(false);
-      return;
-    }
+    if (!podeEditarConfiguracoes) return;
 
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- busca de dados; o loader marca carregando
     carregarConfiguracoes();
   }, [carregandoPermissoes, podeEditarConfiguracoes]);
+
+  // Sem permissão não há o que carregar (ajuste durante o render)
+  if (!carregandoPermissoes && !podeEditarConfiguracoes && carregando) {
+    setCarregando(false);
+  }
 
   if (carregandoPermissoes) {
     return (
@@ -1120,7 +1123,7 @@ export default function ConfiguracoesPage() {
 
                 <div className="flex items-center justify-between pt-1">
                   <span className="text-slate-400">Licença e Ativação</span>
-                  <span className="font-bold text-blue-400">Nio Cloud Sync</span>
+                  <span className="font-bold text-blue-400">Código aberto (sem licença)</span>
                 </div>
               </div>
             </section>

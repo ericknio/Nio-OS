@@ -9,7 +9,7 @@ function executandoNoSeletor() {
       .replace(/\\/g, "/")
       .toLowerCase();
 
-    return pathname.endsWith("/seletor.html") || pathname.endsWith("/cloud-login.html");
+    return pathname.endsWith("/seletor.html");
   } catch {
     return false;
   }
@@ -28,9 +28,5 @@ if (executandoNoSeletor()) {
       ipcRenderer.removeAllListeners("nio-os:status");
       ipcRenderer.on("nio-os:status", (_event, payload) => callback(payload));
     },
-    // APIs para Cloud Login
-    cloudLogin: (credentials) => ipcRenderer.invoke("nio-os:cloud-login", credentials),
-    fecharLogin: () => ipcRenderer.send("nio-os:fechar-login"),
-    voltarSeletor: () => ipcRenderer.invoke("nio-os:voltar-seletor"),
   });
 }

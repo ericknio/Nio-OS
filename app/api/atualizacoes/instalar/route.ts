@@ -9,6 +9,7 @@ import { NextResponse } from "next/server";
 import path from "path";
 import fs from "fs";
 import { spawn } from "child_process";
+import { exigirAdministradorApi } from "@/lib/permissaoApi";
 
 export const dynamic = "force-dynamic";
 
@@ -25,8 +26,14 @@ export const dynamic = "force-dynamic";
  */
 export async function POST(req: Request) {
   try {
+    const acesso = await exigirAdministradorApi();
+    if (!acesso.ok) return acesso.response;
+
     const body = await req.json().catch(() => ({}));
-    const versaoAlvo = String(body.version || "0.1.4").replace(/^v/i, "");
+    const versaoAlvo = String(body.version || "").replace(/^v/i, "");
+    if (!/^[0-9A-Za-z.\-]+$/.test(versaoAlvo)) {
+      return NextResponse.json({ ok: false, message: "Versão inválida." }, { status: 400 });
+    }
 
     // Buscar executável correspondente
     const pastaAppData =
@@ -34,17 +41,10 @@ export async function POST(req: Request) {
       path.join(process.env.USERPROFILE || "C:", "AppData", "Local");
     const pastaUpdates = path.join(pastaAppData, "Nio-OS", "updates");
     const releaseDir = path.resolve(process.cwd(), "release");
-    const devReleaseDir = "C:\\projetos\\sistema-os\\release";
 
     const candidatos = [
       path.join(pastaUpdates, `Nio-OS Setup ${versaoAlvo}.exe`),
-      path.join(pastaUpdates, "Nio-OS Setup 0.1.4.exe"),
       path.join(releaseDir, `Nio-OS Setup ${versaoAlvo}.exe`),
-      path.join(devReleaseDir, `Nio-OS Setup ${versaoAlvo}.exe`),
-      path.join(releaseDir, "Nio-OS Setup 0.1.4.exe"),
-      path.join(devReleaseDir, "Nio-OS Setup 0.1.4.exe"),
-      path.join(releaseDir, "Nio-OS Setup 0.1.3.exe"),
-      path.join(devReleaseDir, "Nio-OS Setup 0.1.3.exe"),
     ];
 
     let executavelEncontrado = "";

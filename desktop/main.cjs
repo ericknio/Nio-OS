@@ -456,7 +456,7 @@ function origemIpcEhSeletor(event) {
       .replace(/\\/g, "/")
       .toLowerCase();
 
-    return pathname.endsWith("/seletor.html") || pathname.endsWith("/cloud-login.html");
+    return pathname.endsWith("/seletor.html");
   } catch {
     return false;
   }
@@ -1531,7 +1531,6 @@ function publicarLicencaServidorNoAmbiente(resultado = null) {
 }
 
 // CLOUD_ACTIVATION_V1 (Desativado na versão 100% local desbloqueada)
-let nioCloudRuntimeV1 = null;
 
 function inicializarNioCloudV1() {
   log("Edição 100% Local Desbloqueada: serviços em nuvem desativados.");
@@ -1844,76 +1843,6 @@ ipcMain.handle("nio-os:redefinir-modo", async (event) => {
   return { ok: true };
 });
 
-ipcMain.handle("nio-os:cloud-login", async (event, credentials) => {
-  exigirIpcDoSeletor(event);
-
-  if (!nioCloudRuntimeV1) {
-    return { ok: false, message: "Nio-OS Cloud SDK não foi inicializado (Offline/Sem URL)." };
-  }
-
-  try {
-    const userDataDir = app.getPath("userData");
-    const request = licenseCore.buildActivationRequest(userDataDir, app.getVersion());
-    const machineIdentityHash = licenseCore.machineIdentityHash();
-
-    const result = await nioCloudRuntimeV1.client.login({
-      email: String(credentials?.email || "").trim(),
-      password: String(credentials?.password || ""),
-      installationId: request.installationId,
-      machineFingerprint: request.machineFingerprint,
-      machineIdentityHash: machineIdentityHash,
-    });
-
-    const applied = nioCloudRuntimeV1.bridge.applyAuthResponse(result);
-
-    if (!applied.installed) {
-      return {
-        ok: false,
-        message: applied.status ? `Status da conta na nuvem: ${applied.status}.` : "A licença recebida não pôde ser ativada."
-      };
-    }
-
-    // Publica imediatamente a licença no ambiente
-    verificarLicencaServidorLocalV1();
-
-    return { ok: true };
-  } catch (error) {
-    log("Falha no login cloud:", error instanceof Error ? error.message : String(error));
-    let message = error?.message || "Falha ao conectar na nuvem. Verifique sua internet.";
-    if (error?.code === "INVALID_CREDENTIALS") {
-      message = error?.message && !error.message.includes("recusou a operação") ? error.message : "E-mail ou senha incorretos.";
-    } else if (error?.code === "ACCOUNT_SUSPENDED") {
-      message = "Sua conta está suspensa na nuvem. Contate o suporte.";
-    } else if (error?.code === "DEVICE_LIMIT_EXCEEDED") {
-      message = "Limite de computadores atingido para esta licença.";
-    } else if (error?.code === "CLOUD_UNAVAILABLE" || error?.code === "CLOUD_TIMEOUT") {
-      message = "Não foi possível conectar ao servidor da nuvem. Verifique sua conexão com a internet.";
-    }
-    return { 
-      ok: false, 
-      message 
-    };
-  }
-});
-
-ipcMain.handle("nio-os:sync-licenca", async () => {
-  return await sincronizarLicencaComNuvemV1();
-});
-
-ipcMain.handle("nio-os:voltar-seletor", async (event) => {
-  exigirIpcDoSeletor(event);
-  if (mainWindow && !mainWindow.isDestroyed()) {
-    mainWindow.loadFile(SELECTOR_HTML);
-  }
-  return { ok: true };
-});
-
-ipcMain.on("nio-os:fechar-login", (event) => {
-  exigirIpcDoSeletor(event);
-  if (mainWindow && !mainWindow.isDestroyed()) {
-    mainWindow.loadFile(SELECTOR_HTML);
-  }
-});
 app.whenReady().then(() => {
   inicializarNioCloudV1();
   iniciarAgendadorSyncNuvemV1();

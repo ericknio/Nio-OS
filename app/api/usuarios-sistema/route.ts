@@ -183,8 +183,8 @@ export async function POST(request: Request) {
       );
     }
 
-    if (!password || password.length < 6) {
-      return respostaErro("A senha precisa ter pelo menos 6 caracteres.");
+    if (!password || password.length < 8) {
+      return respostaErro("A senha precisa ter pelo menos 8 caracteres.");
     }
 
     if (userEmail && !emailValido(userEmail)) {

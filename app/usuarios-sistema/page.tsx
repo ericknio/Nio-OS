@@ -484,12 +484,12 @@ export default function UsuariosSistemaPage() {
       return "O login precisa ter pelo menos 3 caracteres.";
     }
 
-    if (!editando && form.password.trim().length < 6) {
-      return "A senha precisa ter pelo menos 6 caracteres.";
+    if (!editando && form.password.trim().length < 8) {
+      return "A senha precisa ter pelo menos 8 caracteres.";
     }
 
-    if (editando && form.password.trim() && form.password.trim().length < 6) {
-      return "A nova senha precisa ter pelo menos 6 caracteres.";
+    if (editando && form.password.trim() && form.password.trim().length < 8) {
+      return "A nova senha precisa ter pelo menos 8 caracteres.";
     }
 
     if (form.email && form.email.trim() && !emailValido(form.email)) {
@@ -676,14 +676,17 @@ export default function UsuariosSistemaPage() {
   useEffect(() => {
     if (carregandoPermissoes) return;
 
-    if (!podeGerenciarUsuarios) {
-      setUsuarios([]);
-      setCarregando(false);
-      return;
-    }
+    if (!podeGerenciarUsuarios) return;
 
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- busca de dados; o loader marca carregando
     carregarUsuarios();
   }, [carregandoPermissoes, podeGerenciarUsuarios]);
+
+  // Sem permissão: limpa lista durante o render
+  if (!carregandoPermissoes && !podeGerenciarUsuarios && (carregando || usuarios.length > 0)) {
+    setUsuarios([]);
+    setCarregando(false);
+  }
 
   if (carregandoPermissoes) {
     return (
@@ -877,7 +880,7 @@ export default function UsuariosSistemaPage() {
                   placeholder={
                     editando
                       ? "Vazio = manter senha atual"
-                      : "Mínimo 6 caracteres"
+                      : "Mínimo 8 caracteres"
                   }
                 />
 

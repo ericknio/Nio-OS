@@ -317,6 +317,20 @@ export default function SistemaFrame({ children }: { children: ReactNode }) {
     ordens: pathname.startsWith("/ordens") || pathname.startsWith("/relatorios"),
     produtos: pathname.startsWith("/produtos"),
   });
+  const [pathnameAnterior, setPathnameAnterior] = useState(pathname);
+
+  // Abre o grupo ao navegar, ajustando o estado durante o render
+  if (pathnameAnterior !== pathname) {
+    setPathnameAnterior(pathname);
+    setGruposAbertos((prev) => ({
+      ...prev,
+      ordens:
+        prev.ordens ||
+        pathname.startsWith("/ordens") ||
+        pathname.startsWith("/relatorios"),
+      produtos: prev.produtos || pathname.startsWith("/produtos"),
+    }));
+  }
 
   const secoesPermitidas = useMemo(() => {
     if (carregandoPermissoes) return [];
@@ -636,17 +650,6 @@ export default function SistemaFrame({ children }: { children: ReactNode }) {
       </div>
     );
   }
-
-  useEffect(() => {
-    setGruposAbertos((prev) => ({
-      ...prev,
-      ordens:
-        prev.ordens ||
-        pathname.startsWith("/ordens") ||
-        pathname.startsWith("/relatorios"),
-      produtos: prev.produtos || pathname.startsWith("/produtos"),
-    }));
-  }, [pathname]);
 
   useEffect(() => {
     let ativo = true;

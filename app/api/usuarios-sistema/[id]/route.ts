@@ -222,8 +222,8 @@ export async function PATCH(request: Request, context: RouteContext) {
     };
 
     if (novaSenha) {
-      if (novaSenha.length < 6) {
-        return respostaErro("A nova senha precisa ter pelo menos 6 caracteres.");
+      if (novaSenha.length < 8) {
+        return respostaErro("A nova senha precisa ter pelo menos 8 caracteres.");
       }
 
       data.passwordHash = criarHashSenha(novaSenha);

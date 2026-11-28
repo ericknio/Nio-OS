@@ -135,7 +135,7 @@ function testSchemaAndConstraints(database) {
     insertTechnicalPart(db, { id: "tp-unlimited", onHand: null, reserved: 7, sku: "  " });
     assert.equal(db.prepare(`SELECT "sku" FROM "TechnicalPart" WHERE "id"='tp-unlimited'`).get().sku, null);
     insertTechnicalPart(db, { id: "tp-zero", onHand: 0, reserved: 0, sku: "CaseSku" });
-    expectSqlError(() => insertTechnicalPart(db, { id: "tp-negative", onHand: -1 }), "FÃ­sico negativo deve falhar");
+    expectSqlError(() => insertTechnicalPart(db, { id: "tp-negative", onHand: -1 }), "Físico negativo deve falhar");
     expectSqlError(() => insertTechnicalPart(db, { id: "tp-over", onHand: 1, reserved: 2 }), "Reserva acima do controlado deve falhar");
     expectSqlError(() => insertTechnicalPart(db, { id: "tp-sku", onHand: 1, sku: "casesku" }), "SKU NOCASE duplicado deve falhar");
 
@@ -149,7 +149,7 @@ function testSchemaAndConstraints(database) {
     );
     expectSqlError(
       () => insertOrderPart(db, { id: "sop-state", partId: "tp-zero", quantity: 1, totalCost: 2, totalPrice: 3, state: "CONSUMED", key: "sop-state" }),
-      "Timestamp de estado invÃ¡lido deve falhar"
+      "Timestamp de estado inválido deve falhar"
     );
 
     insertOrderPart(db, { id: "sop-active", partId: "tp-zero", quantity: 1, totalCost: 2, totalPrice: 3, state: "RESERVED", key: "sop-active" });
@@ -173,8 +173,8 @@ function testSchemaAndConstraints(database) {
     movement.run("m-reverse", "MANUAL_REVERSAL", 1, null, null, 0, 0, "Conferido", "m-reverse");
     movement.run("m-mode", "STOCK_MODE_CHANGE", 0, null, 0, 0, 0, "Controle iniciado", "m-mode");
     expectSqlError(() => movement.run("m-entry-null", "ENTRY", 1, null, null, 0, 0, null, "m-entry-null"), "Entrada ilimitada deve falhar");
-    expectSqlError(() => movement.run("m-bad-delta", "RESERVATION", 1, null, null, 0, 3, null, "m-bad-delta"), "Delta invÃ¡lido deve falhar");
-    expectSqlError(() => movement.run("m-duplicate", "RESERVATION", 2, null, null, 0, 2, null, "m-reserve"), "IdempotÃªncia duplicada deve falhar");
+    expectSqlError(() => movement.run("m-bad-delta", "RESERVATION", 1, null, null, 0, 3, null, "m-bad-delta"), "Delta inválido deve falhar");
+    expectSqlError(() => movement.run("m-duplicate", "RESERVATION", 2, null, null, 0, 2, null, "m-reserve"), "Idempotência duplicada deve falhar");
 
     assert.equal(db.prepare("PRAGMA foreign_key_check").all().length, 0);
     assert.equal(String(db.prepare("PRAGMA integrity_check").get().integrity_check).toLowerCase(), "ok");
@@ -208,8 +208,8 @@ function testRollback(sourceName, marker, targetName) {
   } finally {
     db.close();
   }
-  assert.equal(failed, true, `Falha nÃ£o injetada em ${marker}`);
-  assert.equal(hash(target), beforeHash, `Rollback nÃ£o restaurou hash em ${marker}`);
+  assert.equal(failed, true, `Falha não injetada em ${marker}`);
+  assert.equal(hash(target), beforeHash, `Rollback não restaurou hash em ${marker}`);
   assert.equal(hash(source), beforeHash, "Fonte foi alterada");
 }
 

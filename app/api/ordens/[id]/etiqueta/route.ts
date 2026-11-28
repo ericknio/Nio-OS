@@ -10,7 +10,11 @@ import QRCode from "qrcode";
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { exigirPermissaoApi } from "@/lib/permissaoApi";
-import { buscarConfiguracoesSistema } from "@/lib/configuracoesSistema";
+import type { Prisma } from "@prisma/client";
+import {
+  buscarConfiguracoesSistema,
+  type ConfiguracoesSistema,
+} from "@/lib/configuracoesSistema";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -86,7 +90,13 @@ function formatarData(data: unknown) {
  * @param config - Configurações gerais da empresa
  * @returns Promise com o Buffer binário do PDF montado
  */
-async function gerarPDFEtiqueta(ordem: any, config: any = {}): Promise<Buffer> {
+async function gerarPDFEtiqueta(
+  ordem: Prisma.ServiceOrderGetPayload<{ include: { customer: true } }>,
+  config: Partial<ConfiguracoesSistema> & {
+    nomeFantasia?: string;
+    razaoSocial?: string;
+  } = {},
+): Promise<Buffer> {
   const numeroOS = String(ordem.osNumber || "").padStart(3, "0");
   const qrData = `OS-${numeroOS}`;
 

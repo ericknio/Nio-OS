@@ -68,16 +68,22 @@ export default function StatusRapidoOS({
   const precisaTecnico = status === "PRONTO";
   const statusMudou = status !== statusAtual;
 
+  // Fora de PRONTO não há técnico: zera o estado durante o render
+  if (
+    !precisaTecnico &&
+    (technicianUserId || tecnicos.length > 0 || erroTecnicos || carregandoTecnicos)
+  ) {
+    setTechnicianUserId("");
+    setTecnicos([]);
+    setErroTecnicos("");
+    setCarregandoTecnicos(false);
+  }
+
   useEffect(() => {
-    if (!precisaTecnico) {
-      setTechnicianUserId("");
-      setTecnicos([]);
-      setErroTecnicos("");
-      setCarregandoTecnicos(false);
-      return;
-    }
+    if (!precisaTecnico) return;
 
     const controller = new AbortController();
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- marca início do fetch de técnicos
     setCarregandoTecnicos(true);
     setErroTecnicos("");
 

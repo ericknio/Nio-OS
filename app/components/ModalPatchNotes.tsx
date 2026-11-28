@@ -48,6 +48,7 @@ export default function ModalPatchNotes({
       const r =
         HISTORICO_RELEASES.find((item) => item.version === versaoAlvo) ||
         HISTORICO_RELEASES[0];
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- abertura sincronizada com props/localStorage, só existe no cliente
       setRelease(r);
       setAberto(true);
       return;

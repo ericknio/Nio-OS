@@ -276,14 +276,17 @@ export default function PagamentosPage() {
   useEffect(() => {
     if (carregandoPermissoes) return;
 
-    if (!podeAcessarPagamentos) {
-      setCarregando(false);
-      setDados(null);
-      return;
-    }
+    if (!podeAcessarPagamentos) return;
 
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- busca de dados; o loader marca carregando
     carregarPagamentos();
   }, [carregandoPermissoes, podeAcessarPagamentos]);
+
+  // Sem permissão: limpa estado durante o render
+  if (!carregandoPermissoes && !podeAcessarPagamentos && (carregando || dados)) {
+    setCarregando(false);
+    setDados(null);
+  }
 
   if (carregandoPermissoes) {
     return (

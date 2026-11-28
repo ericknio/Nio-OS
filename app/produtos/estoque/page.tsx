@@ -481,9 +481,8 @@ export default function EstoqueProdutosPage() {
     if (carregandoPermissoes || carregandoModuloProdutos) return;
 
     if (podeVer && moduloProdutosAtivo) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- busca de dados; o loader marca carregando
       carregarProdutos();
-    } else {
-      setCarregando(false);
     }
   }, [
     carregandoPermissoes,
@@ -491,6 +490,16 @@ export default function EstoqueProdutosPage() {
     podeVer,
     moduloProdutosAtivo,
   ]);
+
+  // Sem acesso não há o que carregar (ajuste durante o render)
+  if (
+    !carregandoPermissoes &&
+    !carregandoModuloProdutos &&
+    !(podeVer && moduloProdutosAtivo) &&
+    carregando
+  ) {
+    setCarregando(false);
+  }
 
   if (carregandoPermissoes || carregandoModuloProdutos || carregando) {
     return (

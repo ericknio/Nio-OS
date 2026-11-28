@@ -103,9 +103,6 @@ export default function LoginPage() {
 
   async function verificarPrimeiroAcesso() {
     try {
-      setVerificando(true);
-      setMensagem("");
-
       const response = await fetch("/api/auth/setup", {
         cache: "no-store",
         credentials: "include",
@@ -224,6 +221,7 @@ export default function LoginPage() {
   }
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- busca de dados na montagem; setState só após await
     verificarPrimeiroAcesso();
   }, []);
 

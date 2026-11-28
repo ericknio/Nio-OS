@@ -65,7 +65,12 @@ function podeVerDadosPagamento(usuario: UsuarioSessao | null | undefined) {
  * @param mostrarPagamentos - Flag de autorização financeira
  * @returns Ordem com dados protegidos ou completos
  */
-function ocultarDadosPagamentoDaOrdem(ordem: any, mostrarPagamentos: boolean) {
+function ocultarDadosPagamentoDaOrdem<
+  T extends { finalization?: object | null; [campo: string]: unknown },
+>(
+  ordem: T,
+  mostrarPagamentos: boolean,
+) {
   if (mostrarPagamentos) return ordem;
 
   return {

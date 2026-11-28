@@ -316,6 +316,7 @@ export default function CancelarOrdemPage() {
   }
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- carregarOrdem também é chamada após cancelar e marca carregando
     carregarOrdem();
   }, []);
 

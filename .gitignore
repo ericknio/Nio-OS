@@ -37,6 +37,7 @@ desktop/dist/
 /data/*.sqlite
 /data/*.sqlite-wal
 /data/*.sqlite-shm
+/data/*.json
 *.db
 *.db-wal
 *.db-shm
@@ -74,3 +75,12 @@ next-env.d.ts
 !.vscode/settings.json
 !.vscode/extensions.json
 
+
+# Uploads de runtime nunca versionados (LGPD)
+/app/api/uploads/**/*.png
+/app/api/uploads/**/*.jpg
+/app/api/uploads/**/*.jpeg
+
+# Estado local do Claude Code; só as skills são versionadas
+/.claude/*
+!/.claude/skills/

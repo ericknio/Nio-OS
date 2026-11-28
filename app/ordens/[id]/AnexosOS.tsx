@@ -209,6 +209,7 @@ export default function AnexosOS({ ordemId }: AnexosOSProps) {
   }
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- carregarAnexos também é usada após ações e marca carregando
     if (ordemId) carregarAnexos();
   }, [ordemId]);
 

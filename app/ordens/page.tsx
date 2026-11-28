@@ -240,6 +240,7 @@ export default function OrdensPage() {
   }
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- carregarOrdens também é usada por filtros/botão e marca carregando
     carregarOrdens();
   }, []);
 

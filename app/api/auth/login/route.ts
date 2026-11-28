@@ -28,6 +28,7 @@ const MAX_TENTATIVAS = 8;
 /**
  * Mapa em memória para controle de rate limit de tentativas de login por chave de usuário.
  */
+// shortcut: limite por usuário em memória permite bloquear um login alheio por 15 min e zera ao reiniciar; trocar por limite por IP do socket se surgir abuso
 const tentativasLogin = new Map<
   string,
   {
@@ -184,7 +185,7 @@ export async function POST(request: Request) {
       );
     }
 
-    let usuario = await prisma.systemUser.findFirst({
+    const usuario = await prisma.systemUser.findFirst({
       where: {
         OR: [
           { username },

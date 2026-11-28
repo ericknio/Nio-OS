@@ -232,9 +232,9 @@ export async function POST(request: Request) {
       return respostaJson("Informe um e-mail válido.", 400);
     }
 
-    if (!password || password.length < 6 || password.length > 200) {
+    if (!password || password.length < 8 || password.length > 200) {
       return respostaJson(
-        "A senha precisa ter entre 6 e 200 caracteres.",
+        "A senha precisa ter entre 8 e 200 caracteres.",
         400
       );
     }

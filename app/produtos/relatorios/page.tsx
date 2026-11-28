@@ -413,14 +413,17 @@ export default function RelatoriosProdutosPage() {
   const [atendenteSelecionado, setAtendenteSelecionado] = useState("TODOS");
 
   // Se o usuário for apenas atendente, fixa na aba de comissões e no próprio usuário
-  useEffect(() => {
+  const [chaveAtendente, setChaveAtendente] = useState("");
+  const chaveAtendenteAtual = `${ehApenasAtendente}:${usuario?.id ?? ""}`;
+  if (chaveAtendente !== chaveAtendenteAtual) {
+    setChaveAtendente(chaveAtendenteAtual);
     if (ehApenasAtendente) {
       setAbaAtiva("atendentes");
       if (usuario?.id) {
         setAtendenteSelecionado(usuario.id);
       }
     }
-  }, [ehApenasAtendente, usuario?.id]);
+  }
 
   const resumo = relatorio?.resumo;
   const diasSemana = relatorio?.diasSemana || [];
@@ -559,9 +562,8 @@ export default function RelatoriosProdutosPage() {
     if (carregandoPermissoes || carregandoModuloProdutos) return;
 
     if (podeAcessar && moduloProdutosAtivo) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- busca de dados; o loader marca carregando
       carregarRelatorio();
-    } else {
-      setCarregando(false);
     }
   }, [
     carregandoPermissoes,
@@ -569,6 +571,16 @@ export default function RelatoriosProdutosPage() {
     podeAcessar,
     moduloProdutosAtivo,
   ]);
+
+  // Sem acesso não há o que carregar (ajuste durante o render)
+  if (
+    !carregandoPermissoes &&
+    !carregandoModuloProdutos &&
+    !(podeAcessar && moduloProdutosAtivo) &&
+    carregando
+  ) {
+    setCarregando(false);
+  }
 
   if (carregandoPermissoes || carregandoModuloProdutos || carregando) {
     return (

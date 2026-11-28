@@ -156,6 +156,43 @@ function resolverCaminhoLogoLocal(logoUrl?: string) {
   }
 }
 
+// Forma dos campos lidos do JSON do endpoint /api/produtos/relatorios.
+type AtendenteRanking = {
+  id?: string;
+  name?: string;
+  percentualComissao?: number;
+  vendas?: number;
+  itensVendidos?: number;
+  totalVendido?: number;
+  comissaoTotal?: number;
+  lucroLiquidoLoja?: number;
+};
+
+type ItemVendaAtendente = {
+  quantity?: number;
+  productName?: string;
+  unitPrice?: number;
+  totalAmount?: number;
+};
+
+type VendaAtendente = {
+  attendantId?: string | null;
+  attendantName?: string | null;
+  attendantProfitPercentSnapshot?: number | null;
+  saleNumber?: string | number;
+  soldAt?: string | null;
+  customerName?: string | null;
+  items?: ItemVendaAtendente[];
+  totalAmount?: number;
+  attendantProfitShare?: number;
+  storeProfit?: number;
+};
+
+type RelatorioAtendentes = {
+  rankings?: { atendentes?: AtendenteRanking[] };
+  vendasAtendentes?: VendaAtendente[];
+};
+
 /**
  * Renderiza o documento PDF vetorial com os dados de vendas e comissões dos atendentes.
  * Constrói paginação automática, blocos de cabeçalho corporativo, cards estatísticos e listagem de vendas.
@@ -169,7 +206,7 @@ function resolverCaminhoLogoLocal(logoUrl?: string) {
  * @returns Promise resolvendo para o Buffer binário do PDF gerado
  */
 async function gerarBufferPDFAtendentes(
-  relatorio: any,
+  relatorio: RelatorioAtendentes,
   empresa: EmpresaConfig,
   periodoInicio: string,
   periodoFim: string,
@@ -193,24 +230,24 @@ async function gerarBufferPDFAtendentes(
       const contentWidth = doc.page.width - margin * 2;
       const todos = atendenteFiltro === "TODOS";
 
-      const atendentesBase = Array.isArray(relatorio?.rankings?.atendentes)
+      const atendentesBase: AtendenteRanking[] = Array.isArray(relatorio?.rankings?.atendentes)
         ? relatorio.rankings.atendentes
         : [];
       const atendentes = todos
         ? atendentesBase
-        : atendentesBase.filter((item: any) => item?.id === atendenteFiltro);
+        : atendentesBase.filter((item) => item?.id === atendenteFiltro);
 
-      const vendasBase = Array.isArray(relatorio?.vendasAtendentes)
+      const vendasBase: VendaAtendente[] = Array.isArray(relatorio?.vendasAtendentes)
         ? relatorio.vendasAtendentes
         : [];
       const vendas = vendasBase.filter(
-        (venda: any) =>
+        (venda) =>
           Boolean(venda?.attendantId) &&
           (todos || venda?.attendantId === atendenteFiltro)
       );
 
-      const resumo = atendentes.reduce(
-        (acc: any, item: any) => ({
+      const resumo = atendentes.reduce<Record<string, number>>(
+        (acc, item) => ({
           vendas: acc.vendas + Number(item?.vendas || 0),
           itensVendidos: acc.itensVendidos + Number(item?.itensVendidos || 0),
           totalVendido: acc.totalVendido + Number(item?.totalVendido || 0),
@@ -442,7 +479,7 @@ async function gerarBufferPDFAtendentes(
       if (!ehApenasAtendente && todos && atendentes.length > 0) {
         tituloSecao("Resumo por Atendente");
 
-        atendentes.forEach((att: any, index: number) => {
+        atendentes.forEach((att, index: number) => {
           verificarEspaco(30);
 
           doc
@@ -486,7 +523,7 @@ async function gerarBufferPDFAtendentes(
           .fillColor("#555555")
           .text("Nenhuma venda encontrada para esta seleção.", margin, doc.y);
       } else {
-        vendas.forEach((venda: any) => {
+        vendas.forEach((venda) => {
           verificarEspaco(55);
 
           const percentual = Number(
@@ -510,7 +547,7 @@ async function gerarBufferPDFAtendentes(
 
           // Itens da venda
           if (Array.isArray(venda.items) && venda.items.length > 0) {
-            venda.items.forEach((item: any) => {
+            venda.items.forEach((item) => {
               verificarEspaco(16);
               doc
                 .font("Helvetica")
@@ -706,7 +743,7 @@ export async function GET(request: NextRequest) {
     if (atendenteFiltro !== "TODOS") {
       const existe = Array.isArray(relatorio?.rankings?.atendentes)
         ? relatorio.rankings.atendentes.some(
-            (item: any) => item?.id === atendenteFiltro
+            (item: AtendenteRanking) => item?.id === atendenteFiltro
           )
         : false;
 

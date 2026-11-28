@@ -157,8 +157,6 @@ export function useUsuarioPermissoes() {
     if (carregadoCache) {
       atualizar(usuarioCache);
     } else {
-      setCarregando(true);
-
       buscarUsuarioLogado().then((novoUsuario) => {
         atualizar(novoUsuario);
       });

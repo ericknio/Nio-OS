@@ -61,7 +61,7 @@ function loginValido(valor: string) {
 function forcaSenha(senha: string) {
   let pontos = 0;
 
-  if (senha.length >= 6) pontos += 1;
+  if (senha.length >= 8) pontos += 1;
   if (senha.length >= 10) pontos += 1;
   if (/[A-Z]/.test(senha)) pontos += 1;
   if (/[0-9]/.test(senha)) pontos += 1;
@@ -125,9 +125,6 @@ export default function PrimeiroAcessoPage() {
 
   async function verificarSetup() {
     try {
-      setVerificando(true);
-      setMensagem("");
-
       const response = await fetch("/api/auth/setup", {
         cache: "no-store",
         credentials: "same-origin",
@@ -182,8 +179,8 @@ export default function PrimeiroAcessoPage() {
       return "O login deve ter de 3 a 30 caracteres e conter apenas letras, números, ponto, traço ou underline.";
     }
 
-    if (!form.password || form.password.length < 6) {
-      return "A senha precisa ter pelo menos 6 caracteres.";
+    if (!form.password || form.password.length < 8) {
+      return "A senha precisa ter pelo menos 8 caracteres.";
     }
 
     if (form.password !== form.confirmPassword) {
@@ -242,6 +239,7 @@ export default function PrimeiroAcessoPage() {
   }
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- busca de dados na montagem; setState só após await
     verificarSetup();
   }, []);
 
@@ -331,7 +329,7 @@ export default function PrimeiroAcessoPage() {
                     onChange={(event) =>
                       atualizarCampo("password", event.target.value)
                     }
-                    placeholder="Mínimo 6 caracteres"
+                    placeholder="Mínimo 8 caracteres"
                     autoComplete="new-password"
                     className={`${inputClass} pr-12`}
                   />

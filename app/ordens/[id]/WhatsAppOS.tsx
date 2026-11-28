@@ -11,7 +11,7 @@
 
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 type WhatsAppOSProps = {
   clienteNome?: string | null;
@@ -136,19 +136,21 @@ export default function WhatsAppOS({
   valorTotal,
 }: WhatsAppOSProps) {
   const [tipoMensagem, setTipoMensagem] = useState("inicial");
-  const [mensagemPersonalizada, setMensagemPersonalizada] = useState("");
-
-  useEffect(() => {
-  const mensagem = criarMensagem({
+  const mensagemBase = criarMensagem({
     tipo: tipoMensagem,
     clienteNome,
     numeroOS,
     equipamento,
     valorTotal,
   });
+  const [mensagemPersonalizada, setMensagemPersonalizada] = useState(mensagemBase);
+  const [baseAnterior, setBaseAnterior] = useState(mensagemBase);
 
-  setMensagemPersonalizada(mensagem);
-}, [tipoMensagem, clienteNome, numeroOS, equipamento, valorTotal]);
+  // Reinicia o texto editável quando os dados de origem mudam
+  if (baseAnterior !== mensagemBase) {
+    setBaseAnterior(mensagemBase);
+    setMensagemPersonalizada(mensagemBase);
+  }
 
   function abrirWhatsApp() {
   const numero = montarNumeroWhatsApp(whatsapp);

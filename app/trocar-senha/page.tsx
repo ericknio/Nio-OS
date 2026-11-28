@@ -13,7 +13,7 @@
  * Regras de Segurança:
  * - Exige digitação da senha atual antes de aceitar uma nova.
  * - Impede o reuso da senha atual como nova senha.
- * - Exige confirmação idêntica e comprimento mínimo de 6 caracteres.
+ * - Exige confirmação idêntica e comprimento mínimo de 8 caracteres.
  */
 
 import Link from "next/link";
@@ -41,7 +41,7 @@ const FORM_INICIAL: FormState = {
 function forcaSenha(senha: string) {
   let pontos = 0;
 
-  if (senha.length >= 6) pontos += 1;
+  if (senha.length >= 8) pontos += 1;
   if (senha.length >= 10) pontos += 1;
   if (/[A-Z]/.test(senha)) pontos += 1;
   if (/[0-9]/.test(senha)) pontos += 1;
@@ -169,8 +169,8 @@ export default function TrocarSenhaPage() {
       return "Preencha todos os campos.";
     }
 
-    if (form.novaSenha.length < 6) {
-      return "A nova senha precisa ter pelo menos 6 caracteres.";
+    if (form.novaSenha.length < 8) {
+      return "A nova senha precisa ter pelo menos 8 caracteres.";
     }
 
     if (form.senhaAtual === form.novaSenha) {
@@ -302,7 +302,7 @@ export default function TrocarSenhaPage() {
 
               <p className="mt-1 text-sm font-semibold leading-6 text-slate-500 dark:text-slate-400">
                 Informe sua senha atual e cadastre uma nova senha com no mínimo
-                6 caracteres.
+                8 caracteres.
               </p>
             </div>
 
@@ -388,7 +388,7 @@ export default function TrocarSenhaPage() {
               </h2>
 
               <div className="mt-5 space-y-3 text-sm font-semibold leading-6 text-slate-600 dark:text-slate-400">
-                <p>1. Use no mínimo 6 caracteres.</p>
+                <p>1. Use no mínimo 8 caracteres.</p>
                 <p>2. Evite usar a mesma senha antiga.</p>
                 <p>3. Misture letras, números e símbolos quando possível.</p>
                 <p>4. Não compartilhe sua senha com outros funcionários.</p>

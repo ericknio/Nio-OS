@@ -387,14 +387,17 @@ export default function RelatoriosPage() {
   const [abaAtiva, setAbaAtiva] = useState<"geral" | "tecnicos">("geral");
   const [tecnicoSelecionado, setTecnicoSelecionado] = useState("TODOS");
 
-  useEffect(() => {
+  const [chaveTecnico, setChaveTecnico] = useState("");
+  const chaveTecnicoAtual = `${ehApenasTecnico}:${usuario?.id ?? ""}`;
+  if (chaveTecnico !== chaveTecnicoAtual) {
+    setChaveTecnico(chaveTecnicoAtual);
     if (ehApenasTecnico) {
       setAbaAtiva("tecnicos");
       if (usuario?.id) {
         setTecnicoSelecionado(usuario.id);
       }
     }
-  }, [ehApenasTecnico, usuario?.id]);
+  }
 
   const resumo = dados?.resumo || {};
   const equipamentos =
@@ -615,13 +618,16 @@ export default function RelatoriosPage() {
   useEffect(() => {
     if (carregandoPermissoes) return;
 
-    if (!podeAcessarRelatorios) {
-      setCarregando(false);
-      return;
-    }
+    if (!podeAcessarRelatorios) return;
 
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- busca de dados; o loader marca carregando
     carregarRelatorio();
   }, [carregandoPermissoes, podeAcessarRelatorios]);
+
+  // Sem permissão não há o que carregar (ajuste durante o render)
+  if (!carregandoPermissoes && !podeAcessarRelatorios && carregando) {
+    setCarregando(false);
+  }
 
   if (carregandoPermissoes) {
     return (

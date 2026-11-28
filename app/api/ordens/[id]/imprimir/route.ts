@@ -146,7 +146,7 @@ function campo(
  * @returns Verdadeiro se a imagem foi carregada e desenhada com sucesso
  */
 function desenharLogo(
-  doc: any,
+  doc: PDFKit.PDFDocument,
   logoUrl: string | null | undefined,
   ..._resto: unknown[]
 ) {

@@ -121,7 +121,7 @@ function validateStructureChecks(db, migration) {
     if (!found) {
       throw new SchemaMigratorError(
         "APPLIED_MIGRATION_STRUCTURE_MISMATCH",
-        `Chave estrangeira incompatÃ­vel em ${table}.${from}.`,
+        `Chave estrangeira incompatível em ${table}.${from}.`,
         { migrationId: migration.id, table, column: from, structure: "foreignKey" }
       );
     }
@@ -139,7 +139,7 @@ function validateStructureChecks(db, migration) {
     ) {
       throw new SchemaMigratorError(
         "APPLIED_MIGRATION_STRUCTURE_MISMATCH",
-        `Ãndice incompatÃ­vel: ${name}.`,
+        `Índice incompatível: ${name}.`,
         { migrationId: migration.id, table, index: name, structure: "index" }
       );
     }
@@ -152,7 +152,7 @@ function validateStructureChecks(db, migration) {
     if (JSON.stringify(actualColumns) !== JSON.stringify(expectedColumns)) {
       throw new SchemaMigratorError(
         "APPLIED_MIGRATION_STRUCTURE_MISMATCH",
-        `Colunas ou collation incompatÃ­veis no Ã­ndice ${name}.`,
+        `Colunas ou collation incompatíveis no índice ${name}.`,
         { migrationId: migration.id, table, index: name, structure: "indexColumns" }
       );
     }
@@ -161,7 +161,7 @@ function validateStructureChecks(db, migration) {
       if (!sql.includes(normalizeStructureSql(predicate))) {
         throw new SchemaMigratorError(
           "APPLIED_MIGRATION_STRUCTURE_MISMATCH",
-          `Predicado parcial incompatÃ­vel no Ã­ndice ${name}.`,
+          `Predicado parcial incompatível no índice ${name}.`,
           { migrationId: migration.id, table, index: name, structure: "partialIndex" }
         );
       }
@@ -173,7 +173,7 @@ function validateStructureChecks(db, migration) {
     if (!sql || !fragments.every((fragment) => sql.includes(normalizeStructureSql(fragment)))) {
       throw new SchemaMigratorError(
         "APPLIED_MIGRATION_STRUCTURE_MISMATCH",
-        `Trigger incompatÃ­vel: ${name}.`,
+        `Trigger incompatível: ${name}.`,
         { migrationId: migration.id, table, trigger: name, structure: "trigger" }
       );
     }
@@ -184,7 +184,7 @@ function validateStructureChecks(db, migration) {
     if (!sql || !fragments.every((fragment) => sql.includes(normalizeStructureSql(fragment)))) {
       throw new SchemaMigratorError(
         "APPLIED_MIGRATION_STRUCTURE_MISMATCH",
-        `Constraints essenciais incompatÃ­veis na tabela ${table}.`,
+        `Constraints essenciais incompatíveis na tabela ${table}.`,
         { migrationId: migration.id, table, structure: "tableSql" }
       );
     }
@@ -466,7 +466,7 @@ function assertManifestIntegrity() {
       if (!BASE_TABLES.includes(table) || altered.has(table) || migration.ownedTables.includes(table)) {
         throw new SchemaMigratorError(
           "INVALID_MIGRATION_METADATA",
-          `Tabela alterada invÃ¡lida ou duplicada: ${table}.`
+          `Tabela alterada inválida ou duplicada: ${table}.`
         );
       }
       altered.add(table);
@@ -474,13 +474,13 @@ function assertManifestIntegrity() {
     if (/\bPRAGMA\s+foreign_keys\b/i.test(migration.sql)) {
       throw new SchemaMigratorError(
         "INVALID_MIGRATION_METADATA",
-        `A migraÃ§Ã£o ${migration.id} nÃ£o pode alterar foreign_keys por SQL.`
+        `A migração ${migration.id} não pode alterar foreign_keys por SQL.`
       );
     }
     if (migration.requiresForeignKeysOff && altered.size === 0) {
       throw new SchemaMigratorError(
         "INVALID_MIGRATION_METADATA",
-        `A migraÃ§Ã£o ${migration.id} solicita foreign_keys=OFF sem tabela-base alterada.`
+        `A migração ${migration.id} solicita foreign_keys=OFF sem tabela-base alterada.`
       );
     }
     if (migrationChecksum(migration) !== migration.checksum) {
@@ -509,7 +509,7 @@ function setForeignKeys(db, enabled) {
   if (foreignKeysEnabled(db) !== enabled) {
     throw new SchemaMigratorError(
       "FOREIGN_KEYS_PRAGMA_FAILED",
-      `NÃ£o foi possÃ­vel confirmar foreign_keys=${enabled ? "ON" : "OFF"}.`
+      `Não foi possível confirmar foreign_keys=${enabled ? "ON" : "OFF"}.`
     );
   }
 }

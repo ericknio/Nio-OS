@@ -12,7 +12,15 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // cloud-dashboard tem eslint próprio; release/ é saída do electron-builder.
+    "cloud-dashboard/**",
+    "release/**",
   ]),
+  // Scripts Node e processo do Electron são CommonJS: require é o correto ali.
+  {
+    files: ["**/*.cjs", "scripts/**/*.js", "desktop/**/*.js"],
+    rules: { "@typescript-eslint/no-require-imports": "off" },
+  },
 ]);
 
 export default eslintConfig;

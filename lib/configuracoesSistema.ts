@@ -67,7 +67,7 @@ function texto(valor: unknown) {
  * @param data - Registro bruto obtido do banco ou API
  * @returns Objeto ConfiguracoesSistema normalizado
  */
-function montarConfig(data: Record<string, any> | null | undefined) {
+function montarConfig(data: Record<string, unknown> | null | undefined) {
   if (!data) return configPadrao;
 
   return {
@@ -110,7 +110,7 @@ function montarConfig(data: Record<string, any> | null | undefined) {
 async function buscarConfiguracoesDireto() {
   try {
     const configuracoes = await prisma.companySettings.findFirst();
-    return montarConfig(configuracoes as any);
+    return montarConfig(configuracoes);
   } catch (error) {
     console.error("Erro ao buscar configurações direto no banco:", error);
     return null;

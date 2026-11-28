@@ -51,7 +51,7 @@ function respostaJson(message: string, status: number) {
  * Regras aplicadas:
  * 1. Exige autenticação prévia (retorna 401 se ausente).
  * 2. Valida preenchimento de senhaAtual, novaSenha e confirmarSenha.
- * 3. Garante tamanho mínimo de 6 caracteres para nova senha.
+ * 3. Garante tamanho mínimo de 8 caracteres para nova senha.
  * 4. Valida se confirmarSenha confere com novaSenha.
  * 5. Garante que novaSenha seja diferente da senhaAtual.
  * 6. Valida senhaAtual contra o hash salvo no banco.
@@ -93,8 +93,8 @@ export async function PATCH(request: Request) {
       return respostaJson("A senha deve ter no máximo 200 caracteres.", 400);
     }
 
-    if (novaSenha.length < 6) {
-      return respostaJson("A nova senha precisa ter pelo menos 6 caracteres.", 400);
+    if (novaSenha.length < 8) {
+      return respostaJson("A nova senha precisa ter pelo menos 8 caracteres.", 400);
     }
 
     if (novaSenha !== confirmarSenha) {

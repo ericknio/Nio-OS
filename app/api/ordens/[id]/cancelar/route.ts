@@ -55,7 +55,10 @@ function podeVerDadosPagamento(usuario: UsuarioSessao | null | undefined) {
   ]);
 }
 
-function ocultarDadosPagamentoDaOrdem(ordem: any, mostrarPagamentos: boolean) {
+function ocultarDadosPagamentoDaOrdem<T extends { finalization?: object | null }>(
+  ordem: T,
+  mostrarPagamentos: boolean,
+) {
   if (mostrarPagamentos) return ordem;
 
   return {

@@ -54,7 +54,10 @@ function podeVerDadosPagamento(usuario: UsuarioSessao | null | undefined) {
  * @param mostrarPagamentos - Indicador se pagamentos devem ser exibidos
  * @returns Ordem com dados financeiros preservados ou ofuscados
  */
-function ocultarDadosPagamentoDaOrdem(ordem: any, mostrarPagamentos: boolean) {
+function ocultarDadosPagamentoDaOrdem<T extends { finalization?: object | null }>(
+  ordem: T,
+  mostrarPagamentos: boolean,
+) {
   if (mostrarPagamentos) return ordem;
 
   return {
