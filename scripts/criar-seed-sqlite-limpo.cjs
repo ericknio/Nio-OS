@@ -6,9 +6,15 @@ const path = require("node:path");
 const { DatabaseSync } = require("node:sqlite");
 
 const root = process.cwd();
+const bancoLocal = path.join(root, "data", "nio-os.db");
+// Clone limpo não tem banco local: gera a origem do schema pelo próprio migrador.
 const sourceFile = path.resolve(
   process.env.NIO_OS_SEED_SCHEMA_SOURCE ||
-    path.join(root, "data", "nio-os.db"),
+    (fs.existsSync(bancoLocal)
+      ? bancoLocal
+      : require("node:child_process")
+          .execFileSync(process.execPath, [path.join(__dirname, "criar-banco-schema-fonte.cjs")], { encoding: "utf8" })
+          .trim()),
 );
 const seedDir = path.join(root, "build", "seed", "data");
 const seedFile = path.join(seedDir, "nio-os.db");
