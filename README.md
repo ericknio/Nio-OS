@@ -2,9 +2,9 @@
 
 > **Sistema Completo de Gestão de Ordens de Serviço, Estoque Técnico, Vendas e Licenciamento para Assistências Técnicas.**
 
-![Versão](https://img.shields.io/badge/versão-0.1.4-blue.svg)
+![Versão](https://img.shields.io/badge/versão-0.1.6-blue.svg)
 ![Electron](https://img.shields.io/badge/Electron-43.2.0-47848F.svg?logo=electron&logoColor=white)
-![Next.js](https://img.shields.io/badge/Next.js-16.2.10-black.svg?logo=next.js&logoColor=white)
+![Next.js](https://img.shields.io/badge/Next.js-16.4.6-black.svg?logo=next.js&logoColor=white)
 ![React](https://img.shields.io/badge/React-19.2.4-61DAFB.svg?logo=react&logoColor=black)
 ![SQLite](https://img.shields.io/badge/Database-SQLite%20Offline-003B57.svg?logo=sqlite&logoColor=white)
 ![Prisma](https://img.shields.io/badge/ORM-Prisma%206.19.3-2D3748.svg?logo=prisma&logoColor=white)
@@ -30,7 +30,7 @@ O **Nio-OS** é uma solução híbrida projetada para máxima disponibilidade, s
 │ • 100% Offline-First          │         │ • Painel Web para Gestão      │
 │ • Dados locais no PC do lojista│        │ • Níveis: Admin / Revendedor  │
 │ • Modo Servidor / Cliente LAN │         │ • Gestão de Licenças & Trial  │
-│ • Estoque Técnico & Comissões │         │ • Submódulo oficial GitHub    │
+│ • Estoque Técnico & Comissões │         │ • Pasta cloud-dashboard/      │
 │ • Impressão PDF com QR Code   │         │ • Hospedado na Vercel         │
 └───────────────────────────────┘         └───────────────────────────────┘
 ```
@@ -56,9 +56,8 @@ O **Nio-OS** é uma solução híbrida projetada para máxima disponibilidade, s
 - **Rede Local Multi-máquinas (LAN):**
   - **Modo Servidor:** centraliza o banco SQLite e abre portas com segurança no Windows Firewall.
   - **Modo Cliente:** conecta terminais de atendimento (recepção/bancada) ao servidor via Token LAN seguro.
-- **Licenciamento Local & Segurança:**
-  - Identificação de hardware exclusiva por máquina (*Hardware Fingerprint*).
-  - Suporte à ativação via arquivo de licença offline assinado ou sincronização online.
+- **Código Aberto & Segurança:**
+  - O desktop é open-source e não exige licença nem ativação (o login na nuvem foi removido).
   - Isolamento seguro de dados: banco de dados SQLite local protegido no diretório `%LOCALAPPDATA%\Nio-OS\data\nio-os.db`.
 - **Backup & Restauração:**
   - Rotinas automatizadas de cópia de segurança e restauração do banco SQLite e arquivos de mídia.
@@ -66,7 +65,7 @@ O **Nio-OS** é uma solução híbrida projetada para máxima disponibilidade, s
 ---
 
 ### 🌐 2. Cloud Dashboard (Painel de Gestão & Revenda)
-Localizado na pasta [`cloud-dashboard/`](file:///c:/projetos/sistema-os/cloud-dashboard) e vinculado ao repositório independente [`nio-os-cloud-dashboard`](https://github.com/ericknio/nio-os-cloud-dashboard.git):
+Localizado na pasta [`cloud-dashboard/`](cloud-dashboard/) (pasta normal do repositório):
 - **Gestão de Revendedores Multi-nível:**
   - Administrador cadastra e gerencia revendedores.
   - Revendedores podem cadastrar outros revendedores (exigência mínima de transferência de 10 créditos para ativação).
@@ -133,7 +132,7 @@ Localizado na pasta [`cloud-dashboard/`](file:///c:/projetos/sistema-os/cloud-da
 
 ### C. Build e Empacotamento do Instalador Desktop
 
-Para gerar o instalador limpo de produção (`Nio-OS Setup 0.1.4.exe`):
+Para gerar o instalador limpo de produção (`Nio-OS Setup 0.1.6.exe`):
 
 ```powershell
 npm run desktop:instalador
@@ -144,7 +143,7 @@ npm run desktop:instalador
 
 ### D. Executando o Cloud Dashboard (Web)
 
-1. Acesse a pasta do submódulo:
+1. Acesse a pasta do dashboard:
    ```powershell
    cd cloud-dashboard
    npm install
@@ -165,18 +164,16 @@ npm run desktop:instalador
 ## 📂 Estrutura do Repositório
 
 ```txt
-sistema-os/
+Nio-OS/
 ├── app/                  # Rotas, páginas e layout Next.js do Desktop
-├── cloud-dashboard/      # Submódulo: Dashboard Web de Revendedores e Licenças
+├── cloud-dashboard/      # Dashboard Web de Revendedores e Licenças
 ├── desktop/              # Processo principal do Electron (main.cjs, preload, rede LAN)
 ├── docs/                 # Documentação técnica, relatórios de auditoria e releases
 ├── lib/                  # Regras de negócio, cálculo de O.S., estoque técnico e segurança
-├── license/              # Módulo de assinatura e validação de licença offline
 ├── prisma/               # Schema e migrações do banco SQLite local
 ├── public/               # Uploads de fotos, comprovantes e recursos estáticos
 ├── scripts/              # Utilitários operacionais (backup, migrações, gerador de licenças)
 ├── .gitignore            # Exclusão estrita de binários (release/), temporários (lixo/) e bancos reais
-├── .gitmodules           # Configuração do submódulo oficial cloud-dashboard
 ├── Nio-OS.bat            # Inicializador padrão para Windows
 └── package.json          # Metadados e scripts de automação do Nio-OS
 ```
